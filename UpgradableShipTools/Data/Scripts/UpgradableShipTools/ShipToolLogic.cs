@@ -91,6 +91,16 @@ namespace UpgradableShipTools
             return sensorFound;
         }
 
+        /// <summary>Whether the sphere touches the block's own box in its grid (the world AABB of a turned grid is too big).</summary>
+        static bool Touches(BoundingSphereD sphere, IMySlimBlock block)
+        {
+            IMyCubeGrid grid = block.CubeGrid;
+            Vector3D local = Vector3D.Transform(sphere.Center, grid.WorldMatrixNormalizedInv);
+            double half = grid.GridSize / 2;
+            var box = new BoundingBoxD(new Vector3D(block.Min) * grid.GridSize - new Vector3D(half), new Vector3D(block.Max) * grid.GridSize + new Vector3D(half));
+            return box.Contains(new BoundingSphereD(local, sphere.Radius)) != ContainmentType.Disjoint;
+        }
+
         void Activate()
         {
             if (!FindSensor()) return;
@@ -119,9 +129,7 @@ namespace UpgradableShipTools
             float share = WorldSpeed / Math.Min(4, targets.Count);
             foreach (IMySlimBlock block in targets)
             {
-                BoundingBoxD box;
-                block.GetWorldBoundingBox(out box);
-                bool inside = RangeBonus <= 0f || normal.Intersects(box);
+                bool inside = RangeBonus <= 0f || Touches(normal, block);
                 float factor = inside ? SpeedBonus : 1f + SpeedBonus;
                 if (factor > 0f)
                     Work(block, share * factor, inside);
