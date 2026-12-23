@@ -25,13 +25,15 @@ namespace UpgradableShipTools
     [MyEntityComponentDescriptor(typeof(MyObjectBuilder_Drill), false, "UST_LargeDrill")]
     public class DrillLogic : ToolLogic
     {
-        const int VanillaCutFrames = 90;
+        const int CutTicks = 9; // vanilla: one cut per 90 frames = 9 ten-frame updates
         // Vanilla's ship mining system scales removed content by this before turning it into ore (MyFakes.ENABLE_REMOVED_VOXEL_CONTENT_HACK).
         const float RemovedContentScale = 4.62f;
 
         IMyShipDrill drill;
         MyShipDrillDefinition definition;
         float pending;
+        float lastVolume;
+        int ticksSinceVanillaCut;
 
         readonly MyStorageData storageData = new MyStorageData();
         readonly Dictionary<byte, int> removed = new Dictionary<byte, int>();
@@ -44,7 +46,8 @@ namespace UpgradableShipTools
 
         protected override void ApplyPower(float multiplier)
         {
-            drill.PowerConsumptionMultiplier = multiplier;
+            // The vanilla setter applies the multiplier twice (max input = 0.002 MW x m x m), so pass the square root.
+            drill.PowerConsumptionMultiplier = (float)Math.Sqrt(multiplier);
         }
 
         protected override void ApplyEffects()
@@ -64,17 +67,30 @@ namespace UpgradableShipTools
 
         public override void UpdateAfterSimulation10()
         {
+            // Vanilla cuts every 9th 10-frame update on its own clock. An extra cut at the same moment finds the
+            // sphere already empty, so ours go halfway between vanilla cuts. A vanilla cut shows as ore arriving
+            // in the inventory; that sets our phase, and we keep counting from it when the drill hits air.
+            IMyInventory inventory = drill.GetInventory(0);
+            float volume = inventory == null ? 0f : (float)inventory.CurrentVolume;
+            if (volume > lastVolume + 1e-6f)
+                ticksSinceVanillaCut = 0;
+            else
+                ticksSinceVanillaCut = (ticksSinceVanillaCut + 1) % CutTicks;
+            lastVolume = volume;
+
             if (!(drill.Enabled || drill.IsActivated) || !drill.IsFunctional || !Powered)
             {
                 pending = 0f;
                 return;
             }
-            pending += Rules.SpeedPerStep * Speed * 10f / VanillaCutFrames;
+            if (ticksSinceVanillaCut != CutTicks / 2) return;
+            pending += Rules.SpeedPerStep * Speed;
             if (pending < 1f) return;
             pending -= 1f;
             try
             {
                 ExtraCut();
+                lastVolume = inventory == null ? 0f : (float)inventory.CurrentVolume;
             }
             catch (Exception e)
             {

@@ -21,6 +21,7 @@ namespace UpgradableShipTools
         protected float Speed, Yield, Power;   // steps, 0..2
         float basePower = -1f;
         bool ready;
+        string lastCustomData;
 
         const string TestTag = "UST-Test:";
 
@@ -41,8 +42,13 @@ namespace UpgradableShipTools
             OnReady();
             Block.OnUpgradeValuesChanged += Recompute;
             Block.AppendingCustomInfo += AppendInfo;
+            // Offline only: watch Custom Data for the test line. The game doesn't raise CustomDataChanged offline
+            // when the value is set locally (its server event sees no change), so look every 100 frames.
             if (MyAPIGateway.Session.OnlineMode == VRage.Game.MyOnlineModeEnum.OFFLINE)
-                Block.CustomDataChanged += OnCustomData;
+            {
+                lastCustomData = Block.CustomData;
+                NeedsUpdate |= MyEntityUpdateEnum.EACH_100TH_FRAME;
+            }
             ready = true;
             Recompute();
         }
@@ -52,11 +58,14 @@ namespace UpgradableShipTools
             if (!ready) return;
             Block.OnUpgradeValuesChanged -= Recompute;
             Block.AppendingCustomInfo -= AppendInfo;
-            Block.CustomDataChanged -= OnCustomData;
         }
 
-        void OnCustomData(IMyTerminalBlock b)
+        public override void UpdateAfterSimulation100()
         {
+            if (!ready) return;
+            string data = Block.CustomData;
+            if (data == lastCustomData) return;
+            lastCustomData = data;
             Recompute();
         }
 
