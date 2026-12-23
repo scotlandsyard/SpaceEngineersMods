@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Upgradable Ship Tools. Based on the vanilla large-grid drill, welder and grinder (game 1.211): one block longer,
+     with two upgrade ports on the new rear section. Until the new models are in, the vanilla models stand in
+     (moved forward by ModelOffset), so the blocks have no ports yet. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <CubeBlocks>
+        <Definition xsi:type="MyObjectBuilder_ShipDrillDefinition">
+            <Id>
+                <TypeId>Drill</TypeId>
+                <SubtypeId>UST_LargeDrill</SubtypeId>
+            </Id>
+            <DisplayName>Upgradable Drill</DisplayName>
+            <Icon>Textures\GUI\Icons\Cubes\drill.dds</Icon>
+            <Description>A ship drill with two upgrade ports. Speed modules let it cut faster as you push forward, Yield modules give more ore, Power modules cut its power use.</Description>
+            <CubeSize>Large</CubeSize>
+            <GuiVisible>true</GuiVisible>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="1" y="1" z="4" />
+            <ModelOffset x="0" y="0" z="-1.25" /> <!-- placeholder: vanilla model at the front until the real model is in -->
+            <Model>Models\Cubes\Large\drill.mwm</Model>
+            <PlaceDecals>false</PlaceDecals>
+            <UseModelIntersection>true</UseModelIntersection>
+            <UsesDeformation>false</UsesDeformation>
+            <Components>
+                <Component Subtype="SteelPlate" Count="270" />
+                <Component Subtype="Construction" Count="60" />
+                <Component Subtype="LargeTube" Count="18" />
+                <Component Subtype="Motor" Count="8" />
+                <Component Subtype="Computer" Count="8" />
+                <Component Subtype="SteelPlate" Count="180" />
+            </Components>
+            <CriticalComponent Subtype="Computer" Index="0" />
+            <MountPoints>
+                <MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" Default="true" />
+                <MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="1" />
+                <MountPoint Side="Bottom" StartX="0" StartY="3" EndX="1" EndY="4" />
+                <MountPoint Side="Right" StartX="0" StartY="0" EndX="1" EndY="1" />
+                <MountPoint Side="Left" StartX="3" StartY="0" EndX="4" EndY="1" />
+            </MountPoints>
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\DrillConstruction_1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\DrillConstruction_2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\DrillConstruction_3.mwm" />
+            </BuildProgressModels>
+            <VoxelPlacement>
+                <!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
+                <StaticMode>
+                    <PlacementMode>OutsideVoxel</PlacementMode>
+                    <MaxAllowed>0.2</MaxAllowed>
+                    <MinAllowed>0</MinAllowed>
+                </StaticMode>
+                <DynamicMode>
+                    <PlacementMode>OutsideVoxel</PlacementMode>
+                    <MaxAllowed>0.2</MaxAllowed>
+                    <MinAllowed>0.01</MinAllowed>
+                </DynamicMode>
+            </VoxelPlacement>
+            <BlockPairName>UST_Drill</BlockPairName>
+            <MirroringY>Z</MirroringY>
+            <MirroringZ>Y</MirroringZ>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>45</BuildTimeSeconds>
+            <Center x="0" y="0" z="3" />
+
+            <ResourceSinkGroup>Defense</ResourceSinkGroup>
+            <SensorRadius>1.9</SensorRadius>
+            <SensorOffset>2.8</SensorOffset>
+            <CutOutRadius>1.9</CutOutRadius>
+            <CutOutOffset>2.8</CutOutOffset>
+            <ParticleOffset>
+                <X>0</X>
+                <Y>0</Y>
+                <Z>-3.6</Z>
+            </ParticleOffset>
+
+            <DeformationRatio>0.2</DeformationRatio>
+            <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
+            <DamagedSound>ParticleHeavyMech</DamagedSound>
+            <PrimarySound>ToolShipDrillIdle</PrimarySound>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+            <PCU>285</PCU>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_ShipWelderDefinition">
+            <Id>
+                <TypeId>ShipWelder</TypeId>
+                <SubtypeId>UST_LargeWelder</SubtypeId>
+            </Id>
+            <DisplayName>Upgradable Welder</DisplayName>
+            <Icon>Textures\GUI\Icons\Cubes\Welder.dds</Icon>
+            <Description>A ship welder with two upgrade ports. Speed modules weld faster, Yield modules extend its reach, Power modules cut its power use.</Description>
+            <CubeSize>Large</CubeSize>
+            <GuiVisible>true</GuiVisible>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="1" y="1" z="3" />
+            <ModelOffset x="0" y="0" z="-1.25" /> <!-- placeholder: vanilla model at the front until the real model is in -->
+            <Center x="0" y="0" z="2" />
+            <Model>Models\Cubes\Large\Welder.mwm</Model>
+            <UseModelIntersection>true</UseModelIntersection>
+            <UsesDeformation>false</UsesDeformation>
+            <Components>
+                <Component Subtype="SteelPlate" Count="23" />
+                <Component Subtype="Construction" Count="38" />
+                <Component Subtype="LargeTube" Count="2" />
+                <Component Subtype="Motor" Count="3" />
+                <Component Subtype="Computer" Count="3" />
+                <Component Subtype="Construction" Count="8" />
+                <Component Subtype="SteelPlate" Count="8" />
+            </Components>
+            <CriticalComponent Subtype="Computer" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\WelderConstruction_1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\WelderConstruction_2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\WelderConstruction_3.mwm" />
+            </BuildProgressModels>
+            <VoxelPlacement>
+                <!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
+                <StaticMode>
+                    <PlacementMode>OutsideVoxel</PlacementMode>
+                    <MaxAllowed>0.2</MaxAllowed>
+                    <MinAllowed>0</MinAllowed>
+                </StaticMode>
+                <DynamicMode>
+                    <PlacementMode>OutsideVoxel</PlacementMode>
+                    <MaxAllowed>0.2</MaxAllowed>
+                    <MinAllowed>0.01</MinAllowed>
+                </DynamicMode>
+            </VoxelPlacement>
+            <MountPoints>
+                <MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" Default="true" />
+                <MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="1" />
+                <MountPoint Side="Bottom" StartX="0" StartY="2" EndX="1" EndY="3" />
+                <MountPoint Side="Right" StartX="0" StartY="0" EndX="1" EndY="1" />
+                <MountPoint Side="Left" StartX="2" StartY="0" EndX="3" EndY="1" />
+            </MountPoints>
+            <BlockPairName>UST_Welder</BlockPairName>
+            <MirroringZ>X</MirroringZ>
+            <EdgeType>Light</EdgeType>
+            <Public>true</Public>
+            <BuildTimeSeconds>36</BuildTimeSeconds>
+            <DamageEffectName>Damage_Electrical_Damaged</DamageEffectName>
+            <DamagedSound>ParticleElectrical</DamagedSound>
+            <Flare>ShipWelderLarge</Flare>
+            <EmissiveColorPreset>Welder</EmissiveColorPreset>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+            <SensorRadius>2.5</SensorRadius>
+            <PCU>225</PCU>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_ShipGrinderDefinition">
+            <Id>
+                <TypeId>ShipGrinder</TypeId>
+                <SubtypeId>UST_LargeGrinder</SubtypeId>
+            </Id>
+            <DisplayName>Upgradable Grinder</DisplayName>
+            <Icon>Textures\GUI\Icons\Cubes\Grinder.dds</Icon>
+            <Description>A ship grinder with two upgrade ports. Speed modules grind faster, Yield modules extend its reach, Power modules cut its power use.</Description>
+            <CubeSize>Large</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="1" y="1" z="3" />
+            <ModelOffset x="0" y="0" z="-1.25" /> <!-- placeholder: vanilla model at the front until the real model is in -->
+            <Center x="0" y="0" z="2" />
+            <Model>Models\Cubes\Large\Grinder.mwm</Model>
+            <UseModelIntersection>true</UseModelIntersection>
+            <UsesDeformation>false</UsesDeformation>
+            <Components>
+                <Component Subtype="SteelPlate" Count="23" />
+                <Component Subtype="Construction" Count="38" />
+                <Component Subtype="LargeTube" Count="2" />
+                <Component Subtype="Motor" Count="6" />
+                <Component Subtype="Computer" Count="3" />
+                <Component Subtype="Construction" Count="8" />
+                <Component Subtype="SteelPlate" Count="8" />
+            </Components>
+            <CriticalComponent Subtype="Computer" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GrinderConstruction_1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GrinderConstruction_2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GrinderConstruction_3.mwm" />
+            </BuildProgressModels>
+            <VoxelPlacement>
+                <!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
+                <StaticMode>
+                    <PlacementMode>OutsideVoxel</PlacementMode>
+                    <MaxAllowed>0.2</MaxAllowed>
+                    <MinAllowed>0</MinAllowed>
+                </StaticMode>
+                <DynamicMode>
+                    <PlacementMode>OutsideVoxel</PlacementMode>
+                    <MaxAllowed>0.2</MaxAllowed>
+                    <MinAllowed>0.01</MinAllowed>
+                </DynamicMode>
+            </VoxelPlacement>
+            <MountPoints>
+                <MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" Default="true" />
+                <MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="1" />
+                <MountPoint Side="Bottom" StartX="0" StartY="2" EndX="1" EndY="3" />
+                <MountPoint Side="Right" StartX="0" StartY="0" EndX="1" EndY="1" />
+                <MountPoint Side="Left" StartX="2" StartY="0" EndX="3" EndY="1" />
+            </MountPoints>
+            <BlockPairName>UST_Grinder</BlockPairName>
+            <MirroringZ>X</MirroringZ>
+            <EdgeType>Light</EdgeType>
+            <Public>true</Public>
+            <BuildTimeSeconds>36</BuildTimeSeconds>
+            <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
+            <DamagedSound>ParticleHeavyMech</DamagedSound>
+            <Flare></Flare>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+            <SensorRadius>1.6</SensorRadius>
+            <PCU>150</PCU>
+        </Definition>
+    </CubeBlocks>
+</Definitions>
