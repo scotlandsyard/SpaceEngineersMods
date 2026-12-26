@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Adds the three blocks to the vanilla Tools list in the G menu (category item lists merge). -->
+<!-- Adds the three blocks to the vanilla Tools list and the shared SIC list in the G menu (category item lists merge). -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
     <CategoryClasses>
         <Category xsi:type="MyObjectBuilder_GuiBlockCategoryDefinition">
@@ -9,6 +9,21 @@
             </Id>
             <DisplayName>DisplayName_Category_Tools</DisplayName>
             <Name>Section1_Position3_ShipTools</Name>
+            <StrictSearch>true</StrictSearch>
+            <ItemIds>
+                <string>Drill/UST_LargeDrill</string>
+                <string>ShipWelder/UST_LargeWelder</string>
+                <string>ShipGrinder/UST_LargeGrinder</string>
+            </ItemIds>
+        </Category>
+        <!-- Shared "SIC" list: every one of our mods uses this same Id and Name, so the game merges them into one G-menu category. -->
+        <Category xsi:type="MyObjectBuilder_GuiBlockCategoryDefinition">
+            <Id>
+                <TypeId>GuiBlockCategoryDefinition</TypeId>
+                <SubtypeId>SIC</SubtypeId>
+            </Id>
+            <DisplayName>SIC</DisplayName>
+            <Name>SIC</Name>
             <StrictSearch>true</StrictSearch>
             <ItemIds>
                 <string>Drill/UST_LargeDrill</string>
