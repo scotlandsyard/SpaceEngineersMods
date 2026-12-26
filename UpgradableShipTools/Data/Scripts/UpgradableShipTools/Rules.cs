@@ -12,7 +12,9 @@ namespace UpgradableShipTools
         public const string Effectiveness = "Effectiveness";
         public const string PowerEfficiency = "PowerEfficiency";
 
-        // What one vanilla module adds (CubeBlocks_Production.sbc, game 1.211).
+        // What a vanilla module adds per connected port (CubeBlocks_Production.sbc, game 1.211). The game applies a
+        // module once for each of its ports that touches one of ours; a large module has 2, so a module counts twice.
+        public const float PortsPerModule = 2f;
         public const float VanillaSpeedModule = 0.5f;            // Productivity, additive
         public const float VanillaYieldModule = 1.0905077f;      // Effectiveness, multiplicative
         public const float VanillaPowerModule = 1.2228445f;      // PowerEfficiency, multiplicative
@@ -28,17 +30,17 @@ namespace UpgradableShipTools
 
         public static float SpeedSteps(float productivity)
         {
-            return Clamp(productivity / VanillaSpeedModule);
+            return Clamp(productivity / VanillaSpeedModule / PortsPerModule);
         }
 
         public static float YieldSteps(float effectiveness)
         {
-            return effectiveness <= 1f ? 0f : Clamp((float)(Math.Log(effectiveness) / Math.Log(VanillaYieldModule)));
+            return effectiveness <= 1f ? 0f : Clamp((float)(Math.Log(effectiveness) / Math.Log(VanillaYieldModule) / PortsPerModule));
         }
 
         public static float PowerSteps(float powerEfficiency)
         {
-            return powerEfficiency <= 1f ? 0f : Clamp((float)(Math.Log(powerEfficiency) / Math.Log(VanillaPowerModule)));
+            return powerEfficiency <= 1f ? 0f : Clamp((float)(Math.Log(powerEfficiency) / Math.Log(VanillaPowerModule) / PortsPerModule));
         }
 
         public static float PowerMultiplier(float speed, float yield, float power)
