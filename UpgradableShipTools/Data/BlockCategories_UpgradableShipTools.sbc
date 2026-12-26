@@ -16,14 +16,14 @@
                 <string>ShipGrinder/UST_LargeGrinder</string>
             </ItemIds>
         </Category>
-        <!-- Shared "SIC" list: every one of our mods uses this same Id and Name, so the game merges them into one G-menu category. -->
+        <!-- Shared "SIC" list: every one of our mods uses this exact Name (case-sensitive) and an empty SubtypeId, so the game merges them into one G-menu category. -->
         <Category xsi:type="MyObjectBuilder_GuiBlockCategoryDefinition">
             <Id>
                 <TypeId>GuiBlockCategoryDefinition</TypeId>
-                <SubtypeId>SIC</SubtypeId>
+                <SubtypeId/>
             </Id>
             <DisplayName>SIC</DisplayName>
-            <Name>SIC</Name>
+            <Name>Section0_Position0_SIC</Name>
             <StrictSearch>true</StrictSearch>
             <ItemIds>
                 <string>Drill/UST_LargeDrill</string>
