@@ -1,12 +1,12 @@
 # Upgradable Ship Tools
 
-Large-grid ship drill, welder and grinder that take the game's own upgrade modules (Speed, Yield and Power), like refineries and assemblers do. Each block is one block longer than the vanilla tool; the extra rear section carries two upgrade ports.
+Large-grid ship drill, welder and grinder that take the game's own upgrade modules (Speed, Yield and Power), like refineries and assemblers do. Each block is one block longer than the vanilla tool; the back two block spaces carry 8 upgrade ports, two on each side, like an assembler, so four modules fit.
 
 **Status: in development, not on the workshop yet.** The new models aren't in yet: the blocks use the vanilla models for now, so they have no ports and modules can't attach. Everything below is untested in game.
 
 ## What the modules do
 
-One vanilla module is one step; at most two steps per type (two ports). Modded modules that use the same upgrade names count as their share of a vanilla module, capped the same way.
+One vanilla module is one step; at most four steps per type (four modules, 2 ports each). Modded modules that use the same upgrade names count as their share of a vanilla module, capped the same way.
 
 | Module | Drill | Welder | Grinder |
 |---|---|---|---|

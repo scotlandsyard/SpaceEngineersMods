@@ -4,7 +4,7 @@ namespace UpgradableShipTools
 {
     /// <summary>
     /// Balance numbers. One "step" is the effect of one vanilla upgrade module; modded modules that use the
-    /// same upgrade names count as their share of a vanilla module. Each tool has two ports, so at most two steps per type.
+    /// same upgrade names count as their share of a vanilla module. Each tool has 8 ports (2 per module), so at most four steps per type.
     /// </summary>
     public static class Rules
     {
@@ -17,7 +17,7 @@ namespace UpgradableShipTools
         public const float VanillaYieldModule = 1.0905077f;      // Effectiveness, multiplicative
         public const float VanillaPowerModule = 1.2228445f;      // PowerEfficiency, multiplicative
 
-        public const float MaxSteps = 2f;
+        public const float MaxSteps = 4f;
 
         public const float SpeedPerStep = 0.25f;       // all tools: +25% work speed per Speed module
         public const float DrillYieldPerStep = 0.15f;  // drill: +15% ore per Yield module

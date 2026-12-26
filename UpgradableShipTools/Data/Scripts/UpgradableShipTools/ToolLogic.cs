@@ -139,7 +139,7 @@ namespace UpgradableShipTools
 
         void AppendInfo(IMyTerminalBlock block, StringBuilder info)
         {
-            info.Append("\nUpgrades (2 ports)\n");
+            info.Append("\nUpgrades (8 ports)\n");
             info.Append("Speed: +").Append(Pct(Rules.SpeedPerStep * Speed)).Append('\n');
             info.Append(YieldText()).Append('\n');
             info.Append("Power use: x").Append(Rules.PowerMultiplier(Speed, Yield, Power).ToString("0.00")).Append('\n');
