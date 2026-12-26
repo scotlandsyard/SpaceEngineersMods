@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Upgradable Ship Tools. Based on the vanilla large-grid drill, welder and grinder (game 1.211): one block longer,
-     with two upgrade ports on the new rear section. Until the new models are in, the vanilla models stand in
-     (moved forward by ModelOffset), so the blocks have no ports yet. -->
+     with 8 upgrade ports (2 on each side) on the back two block spaces. Models: ModelSource\Build-Models.ps1. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
     <CubeBlocks>
         <Definition xsi:type="MyObjectBuilder_ShipDrillDefinition">
@@ -16,8 +15,8 @@
             <GuiVisible>true</GuiVisible>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="4" />
-            <ModelOffset x="0" y="0" z="-1.25" /> <!-- placeholder: vanilla model at the front until the real model is in -->
-            <Model>Models\Cubes\Large\drill.mwm</Model>
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\UST\UST_LargeDrill.mwm</Model>
             <PlaceDecals>false</PlaceDecals>
             <UseModelIntersection>true</UseModelIntersection>
             <UsesDeformation>false</UsesDeformation>
@@ -32,15 +31,15 @@
             <CriticalComponent Subtype="Computer" Index="0" />
             <MountPoints>
                 <MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" Default="true" />
-                <MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="1" />
-                <MountPoint Side="Bottom" StartX="0" StartY="3" EndX="1" EndY="4" />
-                <MountPoint Side="Right" StartX="0" StartY="0" EndX="1" EndY="1" />
-                <MountPoint Side="Left" StartX="3" StartY="0" EndX="4" EndY="1" />
+                <MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="2" />
+                <MountPoint Side="Bottom" StartX="0" StartY="2" EndX="1" EndY="4" />
+                <MountPoint Side="Right" StartX="0" StartY="0" EndX="2" EndY="1" />
+                <MountPoint Side="Left" StartX="2" StartY="0" EndX="4" EndY="1" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\DrillConstruction_1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\DrillConstruction_2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\DrillConstruction_3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\UST\UST_LargeDrill_Construction1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\UST\UST_LargeDrill_Construction2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\UST\UST_LargeDrill_Construction3.mwm" />
             </BuildProgressModels>
             <VoxelPlacement>
                 <!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
@@ -64,9 +63,9 @@
 
             <ResourceSinkGroup>Defense</ResourceSinkGroup>
             <SensorRadius>1.9</SensorRadius>
-            <SensorOffset>2.8</SensorOffset>
+            <SensorOffset>4.05</SensorOffset>
             <CutOutRadius>1.9</CutOutRadius>
-            <CutOutOffset>2.8</CutOutOffset>
+            <CutOutOffset>4.05</CutOutOffset>
             <ParticleOffset>
                 <X>0</X>
                 <Y>0</Y>
@@ -93,9 +92,9 @@
             <GuiVisible>true</GuiVisible>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="3" />
-            <ModelOffset x="0" y="0" z="-1.25" /> <!-- placeholder: vanilla model at the front until the real model is in -->
+            <ModelOffset x="0" y="0" z="0" />
             <Center x="0" y="0" z="2" />
-            <Model>Models\Cubes\Large\Welder.mwm</Model>
+            <Model>Models\UST\UST_LargeWelder.mwm</Model>
             <UseModelIntersection>true</UseModelIntersection>
             <UsesDeformation>false</UsesDeformation>
             <Components>
@@ -109,9 +108,9 @@
             </Components>
             <CriticalComponent Subtype="Computer" Index="0" />
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\WelderConstruction_1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\WelderConstruction_2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\WelderConstruction_3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\UST\UST_LargeWelder_Construction1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\UST\UST_LargeWelder_Construction2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\UST\UST_LargeWelder_Construction3.mwm" />
             </BuildProgressModels>
             <VoxelPlacement>
                 <!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
@@ -128,10 +127,10 @@
             </VoxelPlacement>
             <MountPoints>
                 <MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" Default="true" />
-                <MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="1" />
-                <MountPoint Side="Bottom" StartX="0" StartY="2" EndX="1" EndY="3" />
-                <MountPoint Side="Right" StartX="0" StartY="0" EndX="1" EndY="1" />
-                <MountPoint Side="Left" StartX="2" StartY="0" EndX="3" EndY="1" />
+                <MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="2" />
+                <MountPoint Side="Bottom" StartX="0" StartY="1" EndX="1" EndY="3" />
+                <MountPoint Side="Right" StartX="0" StartY="0" EndX="2" EndY="1" />
+                <MountPoint Side="Left" StartX="1" StartY="0" EndX="3" EndY="1" />
             </MountPoints>
             <BlockPairName>UST_Welder</BlockPairName>
             <MirroringZ>X</MirroringZ>
@@ -158,9 +157,9 @@
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="3" />
-            <ModelOffset x="0" y="0" z="-1.25" /> <!-- placeholder: vanilla model at the front until the real model is in -->
+            <ModelOffset x="0" y="0" z="0" />
             <Center x="0" y="0" z="2" />
-            <Model>Models\Cubes\Large\Grinder.mwm</Model>
+            <Model>Models\UST\UST_LargeGrinder.mwm</Model>
             <UseModelIntersection>true</UseModelIntersection>
             <UsesDeformation>false</UsesDeformation>
             <Components>
@@ -174,9 +173,9 @@
             </Components>
             <CriticalComponent Subtype="Computer" Index="0" />
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GrinderConstruction_1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GrinderConstruction_2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GrinderConstruction_3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\UST\UST_LargeGrinder_Construction1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\UST\UST_LargeGrinder_Construction2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\UST\UST_LargeGrinder_Construction3.mwm" />
             </BuildProgressModels>
             <VoxelPlacement>
                 <!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
@@ -193,10 +192,10 @@
             </VoxelPlacement>
             <MountPoints>
                 <MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" Default="true" />
-                <MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="1" />
-                <MountPoint Side="Bottom" StartX="0" StartY="2" EndX="1" EndY="3" />
-                <MountPoint Side="Right" StartX="0" StartY="0" EndX="1" EndY="1" />
-                <MountPoint Side="Left" StartX="2" StartY="0" EndX="3" EndY="1" />
+                <MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="2" />
+                <MountPoint Side="Bottom" StartX="0" StartY="1" EndX="1" EndY="3" />
+                <MountPoint Side="Right" StartX="0" StartY="0" EndX="2" EndY="1" />
+                <MountPoint Side="Left" StartX="1" StartY="0" EndX="3" EndY="1" />
             </MountPoints>
             <BlockPairName>UST_Grinder</BlockPairName>
             <MirroringZ>X</MirroringZ>

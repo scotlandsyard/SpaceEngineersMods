@@ -2,7 +2,7 @@
 
 Large-grid ship drill, welder and grinder that take the game's own upgrade modules (Speed, Yield and Power), like refineries and assemblers do. Each block is one block longer than the vanilla tool; the back two block spaces carry 8 upgrade ports, two on each side, like an assembler, so four modules fit.
 
-**Status: in development, not on the workshop yet.** The new models aren't in yet: the blocks use the vanilla models for now, so they have no ports and modules can't attach. Everything below is untested in game.
+**Status: in development, not on the workshop yet.** The models are built from the vanilla ship tool models in Keen's Space Engineers ModSDK, with a new housing that carries the ports. Everything below is still untested in game with real modules.
 
 ## What the modules do
 
@@ -48,6 +48,10 @@ Put `UST-Test: speed=2 yield=2 power=2` in a tool's Custom Data to act as if mod
 ## Credits
 
 The idea of upgradeable ship tools was explored before by Tiered Ship Tools (workshop 776706275), which used upgrade chips. Nothing from it is used here.
+
+## Models
+
+`ModelSource\Build-Models.ps1` builds every model from the vanilla large drill, welder and grinder in Keen's ModSDK (Blender, headless, then Keen's MwmBuilder): the vanilla tool moves one block forward, a housing with the 8 ports fills the back two block spaces, and the vanilla back end with its conveyor port moves to the housing's back. The drill head and grinder disks are the vanilla ones, rebuilt unchanged. The game's own models stay Keen's; the build scripts are GPL-3.0.
 
 ## Licence
 

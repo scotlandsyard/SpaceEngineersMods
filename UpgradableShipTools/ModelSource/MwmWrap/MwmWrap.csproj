@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Built by Build-Models.ps1 against a folder it fills from the ModSDK's VRageEditor: -p:MwmBin=<folder> -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="MwmBuilder"><HintPath>$(MwmBin)/MwmBuilder.exe</HintPath><Private>False</Private></Reference>
+    <Reference Include="VRage"><HintPath>$(MwmBin)/VRage.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="VRage.Library"><HintPath>$(MwmBin)/VRage.Library.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="VRage.Platform.Windows"><HintPath>$(MwmBin)/VRage.Platform.Windows.dll</HintPath><Private>False</Private></Reference>
+  </ItemGroup>
+</Project>
