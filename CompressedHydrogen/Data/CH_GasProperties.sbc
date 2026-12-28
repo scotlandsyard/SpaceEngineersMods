@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <GasProperties>
+        <!-- Separate gas: can only be stored in high pressure tanks, thrusters/engines cannot use it directly.
+             1 L of HP gas equals 1 L of hydrogen (the valve converts 1:1). -->
+        <Gas>
+            <Id>
+                <TypeId>MyObjectBuilder_GasProperties</TypeId>
+                <SubtypeId>HighPressureHydrogen</SubtypeId>
+            </Id>
+            <DisplayName>High Pressure Hydrogen</DisplayName>
+            <Icon>Textures\GUI\Icons\HydrogenIcon.dds</Icon>
+            <EnergyDensity>0.001556</EnergyDensity>
+            <CanPlayerOffer>false</CanPlayerOffer>
+        </Gas>
+    </GasProperties>
+</Definitions>

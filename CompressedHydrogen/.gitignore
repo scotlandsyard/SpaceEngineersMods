@@ -1,0 +1,5 @@
+modinfo.sbmi
+bin/
+obj/
+.build/
+__pycache__/

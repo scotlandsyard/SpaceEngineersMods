@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Compressed Hydrogen - block definitions.
+  Custom models, icons and build stages are in Models/CH and Textures; Source/ builds them.
+  The special components (ResistCell, EchoFragments) and Caisirium gas come from
+  TDU Server Mod Pack v2 (Workshop 3730259538), which this mod requires as a dependency.
+-->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <CubeBlocks>
+
+        <!-- ============================================================
+             Hydrogen Compressor (Large Grid)
+             Consumes: hydrogen (1 L per L of HP), the additive gas (AdditivePerHP; defaults in CH_Variant.cs),
+                       ice for cooling, 1 GW of power while compressing.
+             Output:   IceConsumptionPerSecond x IceToGasRatio = 10 x 50 = 500 L/s of HP gas.
+             Ice + power are handled by the block type (gas generator), H2 + additive gas by the script.
+             Placeholder model: Large Hydrogen Engine (1x1x2).
+             ============================================================ -->
+        <Definition xsi:type="MyObjectBuilder_OxygenGeneratorDefinition">
+            <Id>
+                <TypeId>OxygenGenerator</TypeId>
+                <SubtypeId>CH_HydrogenCompressor</SubtypeId>
+            </Id>
+            <DisplayName>Hydrogen Compressor</DisplayName>
+            <Icon>Textures\GUI\Icons\CH\HydrogenCompressor.dds</Icon>
+            <Description>Compresses hydrogen into High Pressure Hydrogen for small grid high pressure tanks. Draws hydrogen and Caisirium gas from connected tanks, needs ice for cooling and 1 GW of power while compressing.</Description>
+            <CubeSize>Large</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="2" y="2" z="3" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\CH\HydrogenCompressor.mwm</Model>
+            <PreciseMode>true</PreciseMode>
+            <Components>
+                <Component Subtype="SteelPlate" Count="120" />
+                <Component Subtype="Construction" Count="60" />
+                <Component Subtype="LargeTube" Count="40" />
+                <Component Subtype="MetalGrid" Count="30" />
+                <Component Subtype="Motor" Count="40" />
+                <Component Subtype="Superconductor" Count="40" />
+                <Component Subtype="Computer" Count="30" />
+                <Component Subtype="SteelPlate" Count="30" />
+            </Components>
+            <CriticalComponent Subtype="Computer" Index="0" />
+            <MountPoints>
+                <!-- skid on the bottom; lower row of the front and back (conveyor port housings) -->
+                <MountPoint Side="Bottom" StartX="0" StartY="0" EndX="2" EndY="3" Default="true" />
+                <MountPoint Side="Front" StartX="0" StartY="0" EndX="2" EndY="1" />
+                <MountPoint Side="Back" StartX="0" StartY="0" EndX="2" EndY="1" />
+            </MountPoints>
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\CH\HydrogenCompressor_Construction1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\CH\HydrogenCompressor_Construction2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\CH\HydrogenCompressor_Construction3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>CH_HydrogenCompressor</BlockPairName>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>90</BuildTimeSeconds>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <ResourceSinkGroup>Factory</ResourceSinkGroup>
+            <!-- console LCD: material CockpitScreen_01 in the model; default content is the "Compressor Status" script -->
+            <ScreenAreas>
+                <ScreenArea Name="CockpitScreen_01" DisplayName="DisplayName_Screen_Large" TextureResolution="512" ScreenWidth="16" ScreenHeight="10" />
+            </ScreenAreas>
+
+            <IceConsumptionPerSecond>10</IceConsumptionPerSecond>
+            <InventoryMaxVolume>4</InventoryMaxVolume>
+            <InventorySize>
+                <X>2</X>
+                <Y>2</Y>
+                <Z>2</Z>
+            </InventorySize>
+            <InventoryFillFactorMin>0.3</InventoryFillFactorMin>
+            <InventoryFillFactorMax>0.6</InventoryFillFactorMax>
+            <FuelPullAmountFromConveyorInMinutes>2.2</FuelPullAmountFromConveyorInMinutes>
+
+            <!-- MW -->
+            <StandbyPowerConsumption>0.01</StandbyPowerConsumption>
+            <OperationalPowerConsumption>1000</OperationalPowerConsumption>
+
+            <ProducedGases>
+                <GasInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>HighPressureHydrogen</SubtypeId>
+                    </Id>
+                    <IceToGasRatio>50</IceToGasRatio>
+                </GasInfo>
+            </ProducedGases>
+            <!-- Accept ice only, no bottles -->
+            <BlueprintClasses>
+                <Class>Ice</Class>
+            </BlueprintClasses>
+
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <GenerateSound>BlockHydrogenEngineReskinLarge</GenerateSound>
+            <IdleSound>BlockOxyGenIdle</IdleSound>
+            <EmissiveColorPreset>Extended</EmissiveColorPreset>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepLrgWarheadExpl</DestroySound>
+            <PCU>200</PCU>
+            <TieredUpdateTimes>
+                <unsignedInt>300</unsignedInt>
+                <unsignedInt>600</unsignedInt>
+                <unsignedInt>1200</unsignedInt>
+            </TieredUpdateTimes>
+        </Definition>
+
+        <!-- ============================================================
+             High Pressure Hydrogen Tank (Small Grid, 2x2x1 like the small hydrogen tank)
+             45,000 L of HP gas = 3x vanilla (15,000 L).
+             Mass: vanilla ~110 kg, this ~159 kg (+1 SteelPlate, +3 ResistCell, +2 EchoFragments) = 1.45x.
+             Explosion: radius 5 instead of 3, damage of a full tank 6x vanilla.
+             Model: Models\CH\HighPressureTankSmall (vanilla tank + reinforcement bands, fill-level
+             emissive strips and a warning sign; built by Source/build_models.sh). Build stages are vanilla.
+             ============================================================ -->
+        <Definition xsi:type="MyObjectBuilder_GasTankDefinition">
+            <Id>
+                <TypeId>OxygenTank</TypeId>
+                <SubtypeId>CH_HighPressureTankSmall</SubtypeId>
+            </Id>
+            <DisplayName>High Pressure Hydrogen Tank</DisplayName>
+            <Icon>Textures\GUI\Icons\CH\HighPressureTankSmall.dds</Icon>
+            <Description>Stores High Pressure Hydrogen from a Hydrogen Compressor. Thrusters cannot use it directly, a High Pressure Valve converts it back to hydrogen. Handle with care: explodes violently.</Description>
+            <Public>true</Public>
+            <CubeSize>Small</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="2" y="2" z="1" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\CH\HighPressureTankSmall.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="3" />
+                <Component Subtype="LargeTube" Count="1" />
+                <Component Subtype="SmallTube" Count="2" />
+                <Component Subtype="Computer" Count="4" />
+                <Component Subtype="Construction" Count="2" />
+                <Component Subtype="ResistCell" Count="3" />
+                <Component Subtype="EchoFragments" Count="2" />
+                <Component Subtype="SteelPlate" Count="1" />
+            </Components>
+            <CriticalComponent Subtype="Computer" Index="0" />
+            <MountPoints>
+                <MountPoint Side="Top" StartX="0" StartY="0" EndX="2" EndY="1" />
+                <MountPoint Side="Bottom" StartX="0" StartY="0" EndX="2" EndY="1" Default="true" />
+                <MountPoint Side="Left" StartX="0" StartY="0" EndX="1" EndY="2" />
+                <MountPoint Side="Right" StartX="0" StartY="0" EndX="1" EndY="2" />
+                <MountPoint Side="Front" StartX="0" StartY="0" EndX="2" EndY="2" />
+                <MountPoint Side="Back" StartX="0" StartY="0" EndX="2" EndY="2" />
+            </MountPoints>
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.5" File="Models\Cubes\Small\HydrogenTankSmallConstruction_1.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\HydrogenTankSmallConstruction_2.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>CH_HighPressureTank</BlockPairName>
+            <MirroringX>Y</MirroringX>
+            <MirroringY>X</MirroringY>
+            <EdgeType>Light</EdgeType>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <ResourceSinkGroup>Factory</ResourceSinkGroup>
+            <OperationalPowerConsumption>0.0002</OperationalPowerConsumption>
+            <StandbyPowerConsumption>0.0000002</StandbyPowerConsumption>
+            <Capacity>45000</Capacity>
+            <InventoryMaxVolume>0.12</InventoryMaxVolume>
+            <InventorySize>
+                <X>2</X>
+                <Y>2</Y>
+                <Z>2</Z>
+            </InventorySize>
+            <StoredGasId>
+                <TypeId>GasProperties</TypeId>
+                <SubtypeId>HighPressureHydrogen</SubtypeId>
+            </StoredGasId>
+            <BuildTimeSeconds>20</BuildTimeSeconds>
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <EmissiveColorPreset>Extended</EmissiveColorPreset>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepLrgWarheadExpl</DestroySound>
+            <PCU>25</PCU>
+            <LeakPercent>0.025</LeakPercent>
+            <GasExplosionMaxRadius>5</GasExplosionMaxRadius>
+            <GasExplosionNeededVolumeToReachMaxRadius>45000</GasExplosionNeededVolumeToReachMaxRadius>
+            <GasExplosionDamageMultiplier>0.0003</GasExplosionDamageMultiplier>
+            <GasExplosionSound>WepLrgWarheadExpl</GasExplosionSound>
+            <GasExplosionEffect>BlockDestroyedExplosion_Large</GasExplosionEffect>
+            <TieredUpdateTimes>
+                <unsignedInt>100</unsignedInt>
+                <unsignedInt>300</unsignedInt>
+                <unsignedInt>600</unsignedInt>
+            </TieredUpdateTimes>
+        </Definition>
+
+        <!-- ============================================================
+             High Pressure Valve (Small Grid, 1x1x1)
+             Technically a hydrogen tank (45,000 L) whose fill level the script keeps in sync with the
+             connected high pressure tanks (so the HUD shows the HP reserve). Whatever thrusters draw is
+             taken from the HP tanks, up to ValveMaxLitersPerSecond. Admins can change compressor ice/power/output, tank capacity/explosion/leak and the gas rates per world (CompressedHydrogen.xml, CH_Settings.cs); keep the defaults there in step with this file.
+             No input from outside, no leaking, no gas explosion.
+             Placeholder model: Small Grid Conveyor.
+             ============================================================ -->
+        <Definition xsi:type="MyObjectBuilder_GasTankDefinition">
+            <Id>
+                <TypeId>OxygenTank</TypeId>
+                <SubtypeId>CH_HighPressureValveInline</SubtypeId>
+            </Id>
+            <DisplayName>High Pressure Valve</DisplayName>
+            <Icon>Textures\GUI\Icons\CH\HighPressureValve.dds</Icon>
+            <Description>Inline valve in a closed housing, conveyor ports on both ends. Releases High Pressure Hydrogen from connected high pressure tanks as regular hydrogen. Its fill level mirrors the connected high pressure tanks. Throughput is limited, larger ships need several valves.</Description>
+            <Public>true</Public>
+            <CubeSize>Small</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="1" y="1" z="2" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\CH\HighPressureValveInline.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="2" />
+                <Component Subtype="SmallTube" Count="4" />
+                <Component Subtype="Motor" Count="1" />
+                <Component Subtype="Computer" Count="4" />
+                <Component Subtype="Construction" Count="2" />
+                <Component Subtype="SteelPlate" Count="1" />
+            </Components>
+            <CriticalComponent Subtype="Computer" Index="0" />
+            <MountPoints>
+                <MountPoint Side="Front" StartX="0.0" StartY="0.0" EndX="1.0" EndY="1.0" />
+                <MountPoint Side="Top" StartX="0.0" StartY="0.0" EndX="1.0" EndY="2.0" />
+                <MountPoint Side="Back" StartX="0.0" StartY="0.0" EndX="1.0" EndY="1.0" />
+                <MountPoint Side="Bottom" StartX="0.0" StartY="0.0" EndX="1.0" EndY="2.0" Default="true" />
+                <MountPoint Side="Right" StartX="0.0" StartY="0.0" EndX="2.0" EndY="1.0" />
+                <MountPoint Side="Left" StartX="0.0" StartY="0.0" EndX="2.0" EndY="1.0" />
+            </MountPoints>
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.50" File="Models\CH\HighPressureValveInline_Construction1.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\CH\HighPressureValveInline_Construction2.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>CH_HighPressureValveInline</BlockPairName>
+            <EdgeType>Light</EdgeType>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <ResourceSinkGroup>Factory</ResourceSinkGroup>
+            <OperationalPowerConsumption>0.0002</OperationalPowerConsumption>
+            <StandbyPowerConsumption>0.0000002</StandbyPowerConsumption>
+            <Capacity>45000</Capacity>
+            <InventoryMaxVolume>0.01</InventoryMaxVolume>
+            <InventorySize>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>1</Z>
+            </InventorySize>
+            <StoredGasId>
+                <TypeId>GasProperties</TypeId>
+                <SubtypeId>Hydrogen</SubtypeId>
+            </StoredGasId>
+            <BuildTimeSeconds>8</BuildTimeSeconds>
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <EmissiveColorPreset>Extended</EmissiveColorPreset>
+            <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+            <PCU>25</PCU>
+            <LeakPercent>0</LeakPercent>
+            <GasExplosionMaxRadius>1</GasExplosionMaxRadius>
+            <GasExplosionNeededVolumeToReachMaxRadius>45000</GasExplosionNeededVolumeToReachMaxRadius>
+            <GasExplosionDamageMultiplier>0</GasExplosionDamageMultiplier>
+            <GasExplosionSound>WepSmallWarheadExpl</GasExplosionSound>
+            <GasExplosionEffect>BlockDestroyedExplosion_Small</GasExplosionEffect>
+            <TieredUpdateTimes>
+                <unsignedInt>100</unsignedInt>
+                <unsignedInt>300</unsignedInt>
+                <unsignedInt>600</unsignedInt>
+            </TieredUpdateTimes>
+        </Definition>
+
+    </CubeBlocks>
+</Definitions>

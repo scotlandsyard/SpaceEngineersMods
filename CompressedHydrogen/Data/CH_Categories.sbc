@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <CategoryClasses>
+        <Category xsi:type="MyObjectBuilder_GuiBlockCategoryDefinition">
+            <Id>
+                <TypeId>GuiBlockCategoryDefinition</TypeId>
+                <SubtypeId/>
+            </Id>
+            <DisplayName>Compressed Hydrogen</DisplayName>
+            <Name>Section0_Position0_CH_CompressedHydrogen</Name>
+            <StrictSearch>true</StrictSearch>
+            <ItemIds>
+                <string>OxygenGenerator/CH_HydrogenCompressor</string>
+                <string>OxygenTank/CH_HighPressureTankSmall</string>
+                <string>OxygenTank/CH_HighPressureValveInline</string>
+            </ItemIds>
+        </Category>
+        <!-- Shared "SIC" category: every SIC mod uses exactly this Name, and the game merges categories
+             with the same Name into one list (MyDefinitionManager unions their ItemIds). -->
+        <Category xsi:type="MyObjectBuilder_GuiBlockCategoryDefinition">
+            <Id>
+                <TypeId>GuiBlockCategoryDefinition</TypeId>
+                <SubtypeId/>
+            </Id>
+            <DisplayName>SIC</DisplayName>
+            <Name>Section0_Position0_SIC</Name>
+            <StrictSearch>true</StrictSearch>
+            <ItemIds>
+                <string>OxygenGenerator/CH_HydrogenCompressor</string>
+                <string>OxygenTank/CH_HighPressureTankSmall</string>
+                <string>OxygenTank/CH_HighPressureValveInline</string>
+            </ItemIds>
+        </Category>
+    </CategoryClasses>
+
+    <!-- Groups hold blocks of one grid size only, so a toolbar slot never mixes sizes:
+         the compressor (large grid) stands alone; tank and valve (small grid) share a group. -->
+    <BlockVariantGroups>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="CH_CompressedHydrogen" />
+            <Icon>Textures\GUI\Icons\CH\HighPressureTankSmall.dds</Icon>
+            <DisplayName>High Pressure Tank and Valve</DisplayName>
+            <Description>High pressure tank and valve (small grid).</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_OxygenTank" Subtype="CH_HighPressureTankSmall" />
+                <Block Type="MyObjectBuilder_OxygenTank" Subtype="CH_HighPressureValveInline" />
+            </Blocks>
+        </BlockVariantGroup>
+    </BlockVariantGroups>
+</Definitions>
