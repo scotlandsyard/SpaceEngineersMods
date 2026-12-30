@@ -42,6 +42,19 @@ namespace EconomyMod
         public FundingMode Funding = FundingMode.SimpleStore;
 
         public Dictionary<MyDefinitionId, long> Prices = new Dictionary<MyDefinitionId, long>();
+        public double StoreCapPercent = 75;
+
+        public int JobCount = 12;
+        public int JobShow = 4;
+        public double JobRotateHours = 24;
+        public double JobCooldownHours = 12;
+        public int JobClaims = 1;
+        public int JobItemsMax = 2;
+        public long JobMinPays = 50000;
+        public long JobMaxPays = 500000;
+        public double JobPayMultiplier = 0.75;
+        public double JobRange = 250;
+        public double JobMaxVolumeLitres = 30000;
 
         public readonly List<string> Errors = new List<string>();
 
@@ -118,6 +131,26 @@ namespace EconomyMod
 "; Item prices used for rewards (and later for Job Board exports). Left out = the game's own minimal price.\n" +
 "; Example:\n" +
 "; Component/SteelPlate=60\n" +
+"; Never pay more per item than this percent of the cheapest store selling it (0 = no cap),\n" +
+"; so buying an item and handing it in always loses money\n" +
+"StoreCapPercent=75\n" +
+"\n" +
+"[JobBoard]\n" +
+"; For  /econ jobboard : writes generated delivery jobs into a Judge's Job Board block near you\n" +
+"; Jobs in the pool, and how many the board shows at once\n" +
+"Jobs=12\n" +
+"Show=4\n" +
+"RotateHours=24\n" +
+"CooldownHours=12\n" +
+"Claims=1\n" +
+"; Most different items one job asks for\n" +
+"ItemsPerJob=2\n" +
+"MinPays=50000\n" +
+"MaxPays=500000\n" +
+"; Job pays = item price x this (Judge's own list suggests 75%), capped by StoreCapPercent\n" +
+"PayMultiplier=0.75\n" +
+"MaxVolumeLitres=30000\n" +
+"Range=250\n" +
 "\n" +
 "[Stores]\n" +
 "; LeaveAlone = hand-placed stores are not touched (the only option for now)\n" +
@@ -193,10 +226,23 @@ namespace EconomyMod
 
             c.Funding = Enum(ini, "Funding", "Mode", c.Funding, c.Errors);
 
+            c.JobCount = Math.Max(1, Math.Min(50, ini.Get("JobBoard", "Jobs").ToInt32(c.JobCount)));
+            c.JobShow = Math.Max(0, ini.Get("JobBoard", "Show").ToInt32(c.JobShow));
+            c.JobRotateHours = Math.Max(0, ini.Get("JobBoard", "RotateHours").ToDouble(c.JobRotateHours));
+            c.JobCooldownHours = Math.Max(0, ini.Get("JobBoard", "CooldownHours").ToDouble(c.JobCooldownHours));
+            c.JobClaims = Math.Max(1, ini.Get("JobBoard", "Claims").ToInt32(c.JobClaims));
+            c.JobItemsMax = Math.Max(1, Math.Min(5, ini.Get("JobBoard", "ItemsPerJob").ToInt32(c.JobItemsMax)));
+            c.JobMinPays = Math.Max(1, Long(ini, "JobBoard", "MinPays", c.JobMinPays));
+            c.JobMaxPays = Math.Max(c.JobMinPays, Long(ini, "JobBoard", "MaxPays", c.JobMaxPays));
+            c.JobPayMultiplier = Math.Max(0.01, ini.Get("JobBoard", "PayMultiplier").ToDouble(c.JobPayMultiplier));
+            c.JobMaxVolumeLitres = Math.Max(1, ini.Get("JobBoard", "MaxVolumeLitres").ToDouble(c.JobMaxVolumeLitres));
+            c.JobRange = Math.Max(1, ini.Get("JobBoard", "Range").ToDouble(c.JobRange));
+
             var keys = new List<MyIniKey>();
             ini.GetKeys("Prices", keys);
             foreach (var key in keys)
             {
+                if (key.Name.Equals("StoreCapPercent", StringComparison.OrdinalIgnoreCase)) { c.StoreCapPercent = Math.Max(0, ini.Get(key).ToDouble(c.StoreCapPercent)); continue; }
                 MyDefinitionId id;
                 long price;
                 if (!TryItem(key.Name, out id)) { c.Errors.Add("unknown item in [Prices]: " + key.Name); continue; }

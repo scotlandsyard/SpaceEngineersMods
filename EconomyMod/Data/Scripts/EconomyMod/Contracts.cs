@@ -22,6 +22,7 @@ namespace EconomyMod
             long now = DateTime.UtcNow.Ticks;
             Reconcile(now);
             if (Config.Contracts == ContractMode.Off) return;
+            ReadStorePrices();
 
             var blocks = new List<IMyTerminalBlock>();
             foreach (var b in Blocks) if (Qualifies(b)) blocks.Add(b);
@@ -156,16 +157,6 @@ namespace EconomyMod
             return identityId != 0 && MyAPIGateway.Players.TryGetSteamId(identityId) == 0;
         }
 
-        // ---------- prices ----------
-
-        internal long Price(MyDefinitionId id)
-        {
-            long price;
-            if (Config.Prices.TryGetValue(id, out price)) return price;
-            var def = MyDefinitionManager.Static.GetPhysicalItemDefinition(id);
-            return def == null ? 0 : Math.Max(0, def.MinimalPricePerUnit);
-        }
-
         static int ToReward(double value)
         {
             if (value < 1) return 1;
@@ -296,10 +287,9 @@ namespace EconomyMod
             {
                 var id = Config.Items[rnd.Next(Config.Items.Count)];
                 var def = MyDefinitionManager.Static.GetPhysicalItemDefinition(id);
-                long price = Price(id);
-                if (def == null || price <= 0) continue;
+                double each = UnitPay(id, Config.AcquisitionMultiplier);
+                if (def == null || each < 1) continue;
 
-                double each = price * Config.AcquisitionMultiplier;
                 double target = Config.MinReward + rnd.NextDouble() * (Config.MaxReward - Config.MinReward);
                 int amount = (int)Math.Max(1, Math.Round(target / each));
                 int byVolume = (int)Math.Max(1, Math.Floor(Config.MaxVolumeLitres / 1000.0 / Math.Max(def.Volume, 0.000001)));

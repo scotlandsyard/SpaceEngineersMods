@@ -137,11 +137,12 @@ namespace EconomyMod
                     RunRefresh();
                     Reply(steamId, "Checked now. " + Status());
                     break;
+                case "jobboard": JobBoardCommand(steamId, parts); break;
                 case "clear":
                     Reply(steamId, "Removed " + ClearUntaken() + " untaken mod contract(s). Taken ones run to the end.");
                     break;
                 default:
-                    Reply(steamId, "/econ status | reload | refresh | clear");
+                    Reply(steamId, "/econ status | reload | refresh | clear | jobboard [write [force]]");
                     break;
             }
         }
