@@ -102,7 +102,7 @@ Planned: per-player questlines from the same text, where each player runs their 
 
 ## Prices
 
-One price table covers everything the mod pays. The base price for an item is its `[Prices]` entry, or the game's own minimal price if it has none. A reward per item is always capped at `StoreCapPercent` (75%) of the cheapest store on the server selling that item, including stores run by Simple Store and the game's NPC stations. So buying items at a store and handing them in always loses money. Hand-placed and questline acquisition contracts are lowered to the same cap too (`CapHandPlacedPays=true`, the default), and the server log says when...
+One price table covers everything the mod pays. The base price for an item is its `[Prices]` entry, or the game's own minimal price if it has none. A reward per item is always capped at `StoreCapPercent` (75%) of the cheapest store on the server selling that item, including stores run by Simple Store and the game's NPC stations. So buying items at a store and handing them in always loses money. Hand-placed and questline acquisition contracts are lowered to the same cap too (`CapHandPlacedPays=true`, the default), and the server log says when.
 
 ## Judge's Job Board export
 
