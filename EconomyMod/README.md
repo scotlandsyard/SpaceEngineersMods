@@ -9,7 +9,7 @@ A server-side Space Engineers workshop mod that puts contracts on **hand-placed 
 - **Hand-placed contracts:** an admin writes contracts in a contract block's Custom Data. The mod posts them on that block and posts each one again after its cooldown.
 - **Random contracts:** the mod posts acquisition contracts (bring items to the block) and hauling contracts (carry a package to another of the same owner's contract blocks). Rewards come from item prices and distance.
 - **Which blocks:** contract blocks whose name contains `[Contracts]` (you can change the tag), or every contract block owned by factions you list. Blocks owned by NPCs are used by default. Blocks owned by players are only used if the settings allow it, because then the player's own money pays the rewards.
-- **Clean-up:** a random contract nobody takes is replaced after a few hours. Removing a `[Contract: ...]` section takes its untaken contract down. Contracts a player has accepted always run to the end.
+- **Clean-up:** a random contract nobody takes is replaced after a few hours. Removing a `[Contract: ]` section takes its untaken contract down. Contracts a player has accepted always run to the end.
 
 ## Settings
 
@@ -96,11 +96,13 @@ Text=Carry the spare parts to the outpost.
 
 Steps take the same keys as `[Contract: ...]`, plus `At` (the contract block to post the step on, by name; default is the block holding the questline) and `Text` (announced in chat). Questlines are part of `HandPlaced` mode. `/econ quests` lists them and `/econ quest reset <name>` starts one over.
 
-Planned: per-player questlines from the same text, where each player runs their own copy, and a form for writing questlines (by hand or with an LLM outside the game).
+The questline builder form, [Tools/questline-builder.html](Tools/questline-builder.html), writes and checks questlines. Open it in a browser, fill it in or paste text written by an AI chat from its built-in prompt, and copy the result into the block's Custom Data.
+
+Planned: per-player questlines from the same text, where each player runs their own copy.
 
 ## Prices
 
-One price table covers everything the mod pays. The base price for an item is its `[Prices]` entry, or the game's own minimal price if it has none. A reward per item is always capped at `StoreCapPercent` (75%) of the cheapest store on the server selling that item, including stores run by Simple Store and the game's NPC stations. So buying items at a store and handing them in always loses money.
+One price table covers everything the mod pays. The base price for an item is its `[Prices]` entry, or the game's own minimal price if it has none. A reward per item is always capped at `StoreCapPercent` (75%) of the cheapest store on the server selling that item, including stores run by Simple Store and the game's NPC stations. So buying items at a store and handing them in always loses money. Hand-placed and questline acquisition contracts are lowered to the same cap too (`CapHandPlacedPays=true`, the default), and the server log says when...
 
 ## Judge's Job Board export
 

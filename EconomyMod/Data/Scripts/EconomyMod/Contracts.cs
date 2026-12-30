@@ -251,6 +251,13 @@ namespace EconomyMod
                     error = "Needs must be Type/Name amount, e.g. Component/SteelPlate 500";
                     return false;
                 }
+                // Never more than StoreCapPercent of what a store charges for the same items (buy-and-hand-in loses money)
+                long offer;
+                if (Config.CapHandPlacedPays && Config.StoreCapPercent > 0 && cheapestOffer.TryGetValue(item, out offer))
+                {
+                    long cap = Math.Max(1, (long)(offer * (double)amount * Config.StoreCapPercent / 100.0));
+                    if (reward > cap) { reward = (int)Math.Min(int.MaxValue, cap); WarnOnce(block, section, "Pays lowered to " + reward.ToString("N0") + " (StoreCapPercent of the cheapest store price)"); }
+                }
                 contract = new MyContractAcquisition(block.EntityId, reward, (int)depositValue, Math.Max(0, minutes), block.EntityId, item, amount) { RewardReputation = Math.Max(0, reputation) };
                 return true;
             }

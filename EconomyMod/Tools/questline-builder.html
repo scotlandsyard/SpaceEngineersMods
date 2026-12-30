@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questline builder</title>
+<meta name="claude:search" content="A form for writing questlines for a Space Engineers economy server mod. Fill in a questline and its steps, or paste text written by an AI chat from the built-in prompt, and the page checks it and produces the Custom Data text to paste on a contract block. Dark sci-fi console look with a live preview beside the form.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f4,#0d1318);--panel:light-dark(#ffffff,#151d24);--line:light-dark(#c9d3d9,#26323c);
+--ink:light-dark(#0f1a20,#e6eef2);--dim:light-dark(#4a5a64,#93a4ae);--acc:light-dark(#007f92,#35d0e4);
+--accink:light-dark(#ffffff,#06171b);--warn:light-dark(#9a5b00,#ffc35c);--bad:light-dark(#b3261e,#ff7a70);--ok:light-dark(#1c7a3e,#6fdc95);
+--code:light-dark(#f4f7f8,#0a1014)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(160deg,light-dark(#0f2a33,#08262e),light-dark(#123943,#0d1318));color:#e6f6f9;padding:28px max(5vw,16px) 22px}
+header h1{font:700 clamp(30px,5vw,46px)/1.05 "Chakra Petch",sans-serif;margin:0 0 8px}
+header p{margin:0;max-width:70ch;color:#b7d3da}
+main{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font:700 22px/1.2 "Chakra Petch",sans-serif;margin:0 0 12px}
+h3{font:600 17px/1.3 "IBM Plex Sans",sans-serif;margin:0}
+label{display:block;font-size:14px;color:var(--dim);margin:10px 0 4px}
+input,select,textarea{width:100%;font:16px/1.4 "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
+textarea{resize:vertical;min-height:72px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 12px}
+.check{display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--ink)}
+.check input{width:22px;min-height:22px}
+button{font:600 15px/1 "IBM Plex Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.step{border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:14px;background:var(--bg)}
+.step header{all:unset;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.step .n{font:700 15px "Chakra Petch",sans-serif;color:var(--acc)}
+.step .tools{display:flex;gap:6px}
+.step .tools button{min-width:44px;padding:0 10px}
+.side{position:sticky;top:12px;display:grid;gap:20px}
+@media(max-width:900px){.side{position:static}}
+pre{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:12px;margin:0;font:14px/1.5 "IBM Plex Mono",monospace;overflow-x:auto;white-space:pre;max-height:60vh}
+ul.msgs{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+ul.msgs li{font-size:15px;padding:6px 10px;border-radius:6px;border:1px solid var(--line)}
+li.bad{color:var(--bad)}li.warn{color:var(--warn)}li.ok{color:var(--ok)}
+.hint{font-size:14px;color:var(--dim);margin:6px 0 0}
+.wide{grid-column:1/-1}
+.status{font-size:14px;color:var(--ok);min-height:20px;margin-top:8px}
+@media(prefers-reduced-motion:no-preference){button{transition:filter .15s}button:hover{filter:brightness(1.08)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Questline builder</h1>
+<p>Write a server-wide questline for the Economy Mod, or have an AI chat write one from the prompt below. The page checks it and gives you the text to paste into a tagged contract block's Custom Data.</p>
+</header>
+<main>
+<div>
+<section id="editor">
+<h2>Questline</h2>
+<label for="qName">Name (also used in each step's section)</label>
+<input id="qName" maxlength="60">
+<label for="qIntro">Intro: announced in chat when it starts</label>
+<textarea id="qIntro" maxlength="400"></textarea>
+<label for="qDone">Done: announced after the last step</label>
+<textarea id="qDone" maxlength="400"></textarea>
+<div class="row">
+<div><label for="qCool">Cooldown before it runs again (hours)</label><input id="qCool" type="number" min="0" step="1"></div>
+<div><label class="check" for="qRepeat"><input id="qRepeat" type="checkbox"> Repeat after the cooldown</label></div>
+</div>
+<div id="steps"></div>
+<div class="bar"><button id="addStep" class="pri" type="button">Add step</button><button id="sample" type="button">Load the example</button><button id="clearAll" type="button">Start empty</button></div>
+<p class="hint">Sample content is loaded when the page opens: the "Andros relief" questline.</p>
+</section>
+
+<section id="llm" style="margin-top:20px">
+<h2>Write it with an AI chat</h2>
+<p class="hint">Fill these in, copy the prompt into any AI chat, then paste its answer under "Import" on the right. The mod still lowers any acquisition pay above the store-price cap.</p>
+<label for="lTheme">Story idea</label>
+<textarea id="lTheme"></textarea>
+<div class="row">
+<div><label for="lSteps">Steps</label><input id="lSteps" type="number" min="1" max="12"></div>
+<div><label for="lMin">Lowest pay</label><input id="lMin" type="number" min="1"></div>
+<div><label for="lMax">Highest pay</label><input id="lMax" type="number" min="1"></div>
+</div>
+<label for="lBlocks">Contract block names it may use, one per line (exactly as named in game)</label>
+<textarea id="lBlocks"></textarea>
+<div class="bar"><button id="copyPrompt" class="pri" type="button">Copy prompt</button><button id="showPrompt" type="button">Show prompt</button></div>
+<div class="status" id="promptStatus"></div>
+<pre id="promptBox" hidden></pre>
+</section>
+</div>
+
+<div class="side">
+<section>
+<h2>Check</h2>
+<ul class="msgs" id="msgs"></ul>
+<h3 style="margin-bottom:8px">Custom Data text</h3>
+<pre id="out"></pre>
+<div class="bar"><button id="copyOut" class="pri" type="button">Copy text</button></div>
+<div class="status" id="outStatus"></div>
+<p class="hint">Paste it into the Custom Data of the contract block that holds the questline (its name must have the mod's tag, e.g. [Contracts]). It starts at the mod's next check, or type /econ refresh.</p>
+</section>
+<section>
+<h2>Import</h2>
+<label for="imp">Paste questline text (from an AI chat or a block's Custom Data)</label>
+<textarea id="imp" style="min-height:140px;font-family:'IBM Plex Mono',monospace;font-size:14px"></textarea>
+<div class="bar"><button id="doImport" class="pri" type="button">Load into the form</button></div>
+<div class="status" id="impStatus"></div>
+</section>
+</div>
+</main>
+
+<script>
+{
+const ITEMS = {
+  Component: "Construction MetalGrid InteriorPlate SteelPlate Girder SmallTube LargeTube Motor Display BulletproofGlass Superconductor Computer Reactor Thrust GravityGenerator Medical RadioCommunication Detector Explosives SolarCell PowerCell Canvas ZoneChip EngineerPlushie EngineerPlushieSE2 SabiroidPlushie PrototechFrame PrototechPanel PrototechCapacitor PrototechPropulsionUnit PrototechMachinery PrototechCircuitry PrototechCoolingUnit",
+  Ore: "Stone Ice Iron Nickel Cobalt Magnesium Silicon Silver Gold Platinum Uranium Scrap Organic",
+  Ingot: "Stone Iron Nickel Cobalt Magnesium Silicon Silver Gold Platinum Uranium Scrap PrototechScrap",
+  PhysicalGunObject: "WelderItem Welder2Item Welder3Item Welder4Item AngleGrinderItem AngleGrinder2Item AngleGrinder3Item AngleGrinder4Item HandDrillItem HandDrill2Item HandDrill3Item HandDrill4Item FlareGunItem SemiAutoPistolItem FullAutoPistolItem ElitePistolItem AutomaticRifleItem PreciseAutomaticRifleItem RapidFireAutomaticRifleItem UltimateAutomaticRifleItem BasicHandHeldLauncherItem AdvancedHandHeldLauncherItem",
+  OxygenContainerObject: "OxygenBottle", GasContainerObject: "HydrogenBottle",
+  ConsumableItem: "Medkit Powerkit RadiationKit ClangCola CosmicCoffee Fruit Mushrooms Vegetables MammalMeatRaw InsectMeatRaw MealPack_FoodPaste MealPack_SynthLoaf MealPack_ClangCrunchies MealPack_BananaBeef MealPack_Hardtack",
+  PhysicalObject: "Algae Grain",
+  AmmoMagazine: "SemiAutoPistolMagazine FullAutoPistolMagazine ElitePistolMagazine FlareClip AutomaticRifleGun_Mag_20rd RapidFireAutomaticRifleGun_Mag_50rd PreciseAutomaticRifleGun_Mag_5rd UltimateAutomaticRifleGun_Mag_30rd InteriorTurret_Mag_100rd AntiPersonnelTurret_Mag NATO_5p56x45mm AutocannonClip NATO_25x184mm Missile200mm Missile200mmHoming Torpedo Torpedo_Heavy Torpedo_Seeking Torpedo_Piercing LargeCalibreAmmo MediumCalibreAmmo LargeRailgunAmmo SmallRailgunAmmo"
+};
+const VANILLA = new Set(Object.entries(ITEMS).flatMap(([t, s]) => s.split(" ").map(x => t + "/" + x)));
+const MAXINT = 2147483647;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const one = s => String(s ?? "").replace(/\s*[\r\n]+\s*/g, " ").trim();
+
+const SAMPLE = {
+  q: {name: "Andros relief", intro: "A solar storm knocked out Andros station. Its crew is asking every pilot in range for help.", done: "Andros is back online. The crew thanks every spacer who answered the call.", cool: 48, repeat: true},
+  steps: [
+    {type: "Acquisition", item: "Component/PowerCell", amount: 50, at: "", to: "", pays: 100000, deposit: 0, minutes: 120, rep: 1, text: "Bring power cells to keep the medbay running."},
+    {type: "Acquisition", item: "Component/SolarCell", amount: 120, at: "", to: "", pays: 160000, deposit: 0, minutes: 120, rep: 1, text: "The storm burned out the arrays. Andros needs solar cells."},
+    {type: "Hauling", item: "", amount: 0, at: "Andros Contracts [Contracts]", to: "Outpost Contracts [Contracts]", pays: 150000, deposit: 10000, minutes: 90, rep: 2, text: "Carry the spare parts to the outpost before its reserves run out."}
+  ],
+  llm: {theme: "A mining outpost has lost contact with its supply hauler. Players track down what went missing and rebuild the supply line.", steps: 4, min: 50000, max: 400000, blocks: "Andros Contracts [Contracts]\nOutpost Contracts [Contracts]"}
+};
+const blankStep = () => ({type: "Acquisition", item: "Component/SteelPlate", amount: 100, at: "", to: "", pays: 50000, deposit: 0, minutes: 120, rep: 1, text: ""});
+let state = JSON.parse(JSON.stringify(SAMPLE));
+
+function boot(saved) {
+  if (saved && saved.q && Array.isArray(saved.steps)) state = saved;
+  else { try { const d = JSON.parse(localStorage.getItem("econ-questline") || "null"); if (d && d.q && Array.isArray(d.steps)) state = d; } catch (e) {} }
+  fillTop(); renderSteps(); update();
+}
+
+function fillTop() {
+  $("qName").value = state.q.name; $("qIntro").value = state.q.intro; $("qDone").value = state.q.done;
+  $("qCool").value = state.q.cool; $("qRepeat").checked = !!state.q.repeat;
+  const l = state.llm || SAMPLE.llm; state.llm = l;
+  $("lTheme").value = l.theme; $("lSteps").value = l.steps; $("lMin").value = l.min; $("lMax").value = l.max; $("lBlocks").value = l.blocks;
+}
+
+function renderSteps() {
+  const opts = [...VANILLA].sort().map(v => `<option value="${esc(v)}">`).join("");
+  $("steps").innerHTML = `<datalist id="items">${opts}</datalist>` + state.steps.map((s, i) => `
+  <div class="step" data-i="${i}">
+    <header><span class="n">Step ${i + 1}</span><span class="tools">
+      <button type="button" data-act="up" aria-label="Move step ${i + 1} up">↑</button>
+      <button type="button" data-act="down" aria-label="Move step ${i + 1} down">↓</button>
+      <button type="button" data-act="del" aria-label="Delete step ${i + 1}">Delete</button></span></header>
+    <div class="row">
+      <div><label for="s${i}type">Type</label><select id="s${i}type" data-k="type"><option>Acquisition</option><option>Hauling</option></select></div>
+      <div><label for="s${i}pays">Pays (credits)</label><input id="s${i}pays" data-k="pays" type="number" min="1"></div>
+    </div>
+    <div class="row" ${s.type === "Hauling" ? "hidden" : ""}>
+      <div><label for="s${i}item">Item (Type/Name)</label><input id="s${i}item" data-k="item" list="items" autocomplete="off"></div>
+      <div><label for="s${i}amount">Amount</label><input id="s${i}amount" data-k="amount" type="number" min="1"></div>
+    </div>
+    <div class="row">
+      <div><label for="s${i}at">Posted at (block name, blank = the questline's block)</label><input id="s${i}at" data-k="at"></div>
+      <div ${s.type === "Hauling" ? "" : "hidden"}><label for="s${i}to">Deliver to (block name)</label><input id="s${i}to" data-k="to"></div>
+    </div>
+    <div class="row">
+      <div><label for="s${i}deposit">Deposit</label><input id="s${i}deposit" data-k="deposit" type="number" min="0"></div>
+      <div><label for="s${i}minutes">Time limit (min, 0 = none)</label><input id="s${i}minutes" data-k="minutes" type="number" min="0"></div>
+      <div><label for="s${i}rep">Reputation</label><input id="s${i}rep" data-k="rep" type="number" min="0"></div>
+    </div>
+    <label for="s${i}text">Text: announced in chat when the step goes up</label>
+    <textarea id="s${i}text" data-k="text" maxlength="400"></textarea>
+  </div>`).join("");
+  state.steps.forEach((s, i) => { for (const k of ["type","pays","item","amount","at","to","deposit","minutes","rep","text"]) $(`s${i}${k}`).value = s[k] ?? ""; });
+}
+
+function iniText() {
+  const q = state.q, n = one(q.name) || "Unnamed";
+  const L = [`[Questline: ${n}]`];
+  if (one(q.intro)) L.push("Intro=" + one(q.intro));
+  if (one(q.done)) L.push("Done=" + one(q.done));
+  L.push("CooldownHours=" + (Number(q.cool) >= 0 ? Number(q.cool) : 24), "Repeat=" + (q.repeat ? "true" : "false"));
+  state.steps.forEach((s, i) => {
+    L.push("", `[Step: ${n} ${i + 1}]`, "Type=" + s.type);
+    if (s.type === "Acquisition") L.push(`Needs=${one(s.item)} ${parseInt(s.amount) || 0}`);
+    if (one(s.at)) L.push("At=" + one(s.at));
+    if (s.type === "Hauling") L.push("To=" + one(s.to));
+    L.push("Pays=" + (parseInt(s.pays) || 0));
+    if (parseInt(s.deposit) > 0) L.push("Deposit=" + parseInt(s.deposit));
+    if (s.minutes !== "" && !isNaN(parseInt(s.minutes))) L.push("Minutes=" + parseInt(s.minutes));
+    if (s.rep !== "" && !isNaN(parseInt(s.rep))) L.push("Reputation=" + parseInt(s.rep));
+    if (one(s.text)) L.push("Text=" + one(s.text));
+  });
+  return L.join("\n") + "\n";
+}
+
+function check() {
+  const m = [], q = state.q, name = one(q.name);
+  const bad = t => m.push(["bad", t]), warn = t => m.push(["warn", t]);
+  if (!name) bad("Give the questline a name.");
+  if (/[\[\]]/.test(name)) bad("The name can't contain [ or ].");
+  if (/^[;#]/.test(name)) bad("The name can't start with ; or #.");
+  if (/\s\d+$/.test(name)) warn("A name ending in a number makes the step sections hard to read; add a word after it.");
+  if (!state.steps.length) bad("Add at least one step.");
+  if (q.intro.length > 300 || q.done.length > 300) warn("Long Intro or Done texts fill the chat; keep them to a sentence or two.");
+  if (/[\r\n]/.test(q.intro + q.done)) warn("Line breaks in Intro or Done are turned into spaces (one line per key).");
+  state.steps.forEach((s, i) => {
+    const p = `Step ${i + 1}: `, pays = Number(s.pays);
+    if (!Number.isInteger(pays) || pays < 1 || pays > MAXINT) bad(p + "Pays must be a whole number from 1 to 2,147,483,647.");
+    else if (pays > 10000000) warn(p + "pays over 10 million; check that's intended.");
+    if (s.type === "Acquisition") {
+      const item = one(s.item), amt = Number(s.amount);
+      if (!/^[A-Za-z]+\/\S+$/.test(item)) bad(p + "the item must be written Type/Name, e.g. Component/SteelPlate.");
+      else if (!VANILLA.has(item)) warn(p + `${item} isn't a vanilla item. Fine if a mod on the server adds it; the server log says if the game doesn't know it.`);
+      if (!Number.isInteger(amt) || amt < 1) bad(p + "the amount must be a whole number of 1 or more.");
+    } else {
+      if (!one(s.to)) bad(p + "a hauling step needs a delivery block name.");
+      if (one(s.to) && one(s.to) === one(s.at)) bad(p + "the delivery block must be a different block.");
+      if (!one(s.at)) warn(p + "posted at the questline's own block; check it isn't also the delivery block.");
+    }
+    if (Number(s.deposit) < 0 || Number(s.minutes) < 0 || Number(s.rep) < 0) bad(p + "deposit, time limit and reputation can't be negative.");
+    if (Number(s.deposit) > pays) warn(p + "the deposit is bigger than the pay.");
+    if (s.text.length > 300) warn(p + "long text fills the chat; keep it to a sentence or two.");
+  });
+  if (!m.some(x => x[0] === "bad")) m.unshift(["ok", "Ready to paste." + (m.length ? " Check the notes below." : "")]);
+  return m;
+}
+
+function update() {
+  $("out").textContent = iniText();
+  $("msgs").innerHTML = check().map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join("");
+  try { localStorage.setItem("econ-questline", JSON.stringify(state)); } catch (e) {}
+}
+
+function readTop() {
+  state.q = {name: $("qName").value, intro: $("qIntro").value, done: $("qDone").value, cool: $("qCool").value, repeat: $("qRepeat").checked};
+  state.llm = {theme: $("lTheme").value, steps: $("lSteps").value, min: $("lMin").value, max: $("lMax").value, blocks: $("lBlocks").value};
+}
+
+document.addEventListener("input", e => {
+  const box = e.target.closest(".step");
+  if (box) {
+    const s = state.steps[+box.dataset.i], k = e.target.dataset.k;
+    if (k) { s[k] = e.target.value; if (k === "type") { renderSteps(); $(`s${box.dataset.i}type`).focus(); } }
+  } else readTop();
+  update();
+});
+
+$("steps").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const i = +b.closest(".step").dataset.i, s = state.steps, a = b.dataset.act;
+  if (a === "del") s.splice(i, 1);
+  if (a === "up" && i > 0) [s[i - 1], s[i]] = [s[i], s[i - 1]];
+  if (a === "down" && i < s.length - 1) [s[i + 1], s[i]] = [s[i], s[i + 1]];
+  renderSteps(); update();
+});
+$("addStep").addEventListener("click", () => { state.steps.push(blankStep()); renderSteps(); update(); $(`s${state.steps.length - 1}type`).focus(); });
+$("sample").addEventListener("click", () => { state = JSON.parse(JSON.stringify(SAMPLE)); fillTop(); renderSteps(); update(); });
+$("clearAll").addEventListener("click", () => { state = {q: {name: "", intro: "", done: "", cool: 24, repeat: true}, steps: [blankStep()], llm: state.llm}; fillTop(); renderSteps(); update(); });
+
+async function copy(text, status) {
+  try { await navigator.clipboard.writeText(text); $(status).textContent = "Copied."; }
+  catch (e) { $(status).textContent = "Copy was blocked here: select the text and copy it yourself."; }
+}
+$("copyOut").addEventListener("click", () => copy(iniText(), "outStatus"));
+
+function prompt() {
+  const l = state.llm, blocks = l.blocks.split(/\r?\n/).map(one).filter(Boolean);
+  const list = ["Component","Ingot","Ore"].map(t => ITEMS[t].split(" ").map(x => t + "/" + x).join(", ")).join(", ");
+  return `Write a questline for a Space Engineers server mod. Reply with ONLY the text below, in exactly this format, with no other words, no code fences and no blank values.
+
+[Questline: <short name, no brackets, not ending in a number>]
+Intro=<one or two sentences announced in chat when it starts>
+Done=<one or two sentences announced when it is finished>
+CooldownHours=48
+Repeat=true
+
+[Step: <same name> 1]
+Type=Acquisition
+Needs=<one item from the list below> <whole number>
+At=<one block name from the list below>
+Pays=<whole number>
+Text=<one or two sentences that move the story on>
+
+[Step: <same name> 2]
+Type=Hauling
+At=<one block name from the list below>
+To=<a different block name from the list below>
+Pays=<whole number>
+Text=<one or two sentences>
+
+Rules:
+- Exactly ${parseInt(l.steps) || 3} steps, numbered 1, 2, 3 and so on, each section named "Step: <questline name> <number>".
+- Type is Acquisition (players bring items) or Hauling (players carry a sealed package from At to To). Mix them to suit the story.
+- Acquisition: Needs has exactly ONE item, written exactly as in this list, then a space and the amount: ${list}.
+- Use amounts a player could gather in about 20-60 minutes.
+- Block names, exactly as written (use only these): ${blocks.length ? blocks.join(" | ") : "<none given: leave At out and do not use Hauling>"}.
+- Pays between ${parseInt(l.min) || 50000} and ${parseInt(l.max) || 400000} credits, higher for later and harder steps.
+- Every value is on one line. No line breaks inside a value, no square brackets in text.
+- Story: ${one(l.theme) || "a station in trouble asks pilots for help"}`;
+}
+$("copyPrompt").addEventListener("click", () => copy(prompt(), "promptStatus"));
+$("showPrompt").addEventListener("click", () => { const b = $("promptBox"); b.hidden = !b.hidden; b.textContent = prompt(); });
+
+function parse(text) {
+  const secs = []; let cur = null;
+  for (const raw of text.replace(/```[a-z]*/gi, "").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith(";") || line.startsWith("#")) continue;
+    const h = line.match(/^\[(.+)\]$/);
+    if (h) { cur = {name: h[1].trim(), kv: {}}; secs.push(cur); continue; }
+    const eq = line.indexOf("=");
+    if (cur && eq > 0) cur.kv[line.slice(0, eq).trim().toLowerCase()] = line.slice(eq + 1).trim();
+  }
+  const qs = secs.find(s => /^questline:/i.test(s.name));
+  if (!qs) throw new Error("No [Questline: name] section found.");
+  const name = qs.name.slice(10).trim(), kv = qs.kv;
+  const steps = secs.map(s => { const m = s.name.match(/^step:\s*(.+)\s+(\d+)$/i); return m && m[1].trim().toLowerCase() === name.toLowerCase() ? {n: +m[2], kv: s.kv} : null; })
+    .filter(Boolean).sort((a, b) => a.n - b.n).map(({kv: k}) => {
+      const needs = (k.needs || "").split(/\s+/);
+      return {type: /^haul/i.test(k.type || "") ? "Hauling" : "Acquisition", item: needs[0] || "", amount: parseInt(needs[1]) || "", at: k.at || "", to: k.to || "",
+        pays: parseInt((k.pays || "").replace(/,/g, "")) || "", deposit: parseInt((k.deposit || "0").replace(/,/g, "")) || 0,
+        minutes: k.minutes ?? 120, rep: k.reputation ?? 1, text: k.text || ""};
+    });
+  if (!steps.length) throw new Error(`No [Step: ${name} 1] sections found.`);
+  return {q: {name, intro: kv.intro || "", done: kv.done || "", cool: parseFloat(kv.cooldownhours ?? "24"), repeat: !/^false$/i.test(kv.repeat || "true")}, steps, llm: state.llm};
+}
+$("doImport").addEventListener("click", () => {
+  try { state = parse($("imp").value); fillTop(); renderSteps(); update(); $("impStatus").textContent = `Loaded "${state.q.name}" with ${state.steps.length} step(s). Check the list above.`; }
+  catch (e) { $("impStatus").textContent = e.message; }
+});
+
+window.claude?.hot?.snapshot?.(() => state);
+window.claude?.hot?.ready ? window.claude.hot.ready(d => boot(d)) : boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

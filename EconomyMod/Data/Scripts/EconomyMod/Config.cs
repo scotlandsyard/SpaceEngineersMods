@@ -19,6 +19,7 @@ namespace EconomyMod
         public string Tag = "[Contracts]";
         public HashSet<string> FactionTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public bool PlayerOwnedBlocks = false;
+        public bool CapHandPlacedPays = true;
         public int RefreshMinutes = 10;
         public int MaxNewPerRefresh = 20;
         public int DurationMinutes = 120;
@@ -87,6 +88,8 @@ namespace EconomyMod
 "FactionTags=\n" +
 "; Allow blocks owned by players (their own money pays the rewards). NPC-owned blocks are always allowed.\n" +
 "PlayerOwnedBlocks=false\n" +
+"; Lower a hand-placed or questline acquisition's Pays to StoreCapPercent of the cheapest store price for the same items\n" +
+"CapHandPlacedPays=true\n" +
 "; How often the mod checks the blocks and posts new contracts (minutes)\n" +
 "RefreshMinutes=10\n" +
 "; At most this many new contracts per check, over all blocks\n" +
@@ -198,6 +201,7 @@ namespace EconomyMod
             foreach (var tag in ini.Get("Contracts", "FactionTags").ToString("").Split(','))
                 if (tag.Trim().Length > 0) c.FactionTags.Add(tag.Trim());
             c.PlayerOwnedBlocks = ini.Get("Contracts", "PlayerOwnedBlocks").ToBoolean(c.PlayerOwnedBlocks);
+            c.CapHandPlacedPays = ini.Get("Contracts", "CapHandPlacedPays").ToBoolean(c.CapHandPlacedPays);
             c.RefreshMinutes = Math.Max(1, ini.Get("Contracts", "RefreshMinutes").ToInt32(c.RefreshMinutes));
             c.MaxNewPerRefresh = Math.Max(1, ini.Get("Contracts", "MaxNewPerRefresh").ToInt32(c.MaxNewPerRefresh));
             c.DurationMinutes = Math.Max(0, ini.Get("Contracts", "DurationMinutes").ToInt32(c.DurationMinutes));
