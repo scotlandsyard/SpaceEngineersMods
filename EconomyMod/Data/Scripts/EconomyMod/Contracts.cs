@@ -32,6 +32,7 @@ namespace EconomyMod
             var handPlaced = new Dictionary<long, Dictionary<string, Tracked>>();
             foreach (var t in State.Contracts.Values)
             {
+                if (t.Quest.Length > 0) continue;
                 if (t.Random)
                 {
                     int n;
@@ -49,6 +50,8 @@ namespace EconomyMod
             int budget = Config.MaxNewPerRefresh;
             bool doHand = Config.Contracts == ContractMode.HandPlaced || Config.Contracts == ContractMode.Both;
             bool doRandom = Config.Contracts == ContractMode.Random || Config.Contracts == ContractMode.Both;
+
+            if (doHand) Questlines(blocks, now);
 
             foreach (var block in blocks)
             {
@@ -79,7 +82,7 @@ namespace EconomyMod
 
             foreach (var t in State.Contracts.Values)
             {
-                if (cs.GetContractById(t.ContractId) == null) { ended.Add(t); continue; }
+                if (t.Finished || cs.GetContractById(t.ContractId) == null) { ended.Add(t); continue; }
                 if (cs.IsContractActive(t.ContractId)) { t.SeenActive = true; continue; }
                 if (MyAPIGateway.Entities.GetEntityById(t.BlockId) == null) stale.Add(t);
                 else if (t.Random && rotate > 0 && now - t.CreatedUtc > rotate) stale.Add(t);
@@ -93,6 +96,11 @@ namespace EconomyMod
             {
                 State.Contracts.Remove(t.ContractId);
                 if (t.Finished) State.Finished++;
+                if (t.Finished && t.Quest.Length > 0)
+                {
+                    QuestState q;
+                    if (State.Quests.TryGetValue(t.Quest, out q) && q.Step > 0) q.Step++;
+                }
                 else
                 {
                     // Failed, abandoned or deleted: the game gave the reward back to the block owner.
@@ -200,7 +208,7 @@ namespace EconomyMod
                 else if (State.Cooldowns.ContainsKey(EconomyState.CooldownKey(block.EntityId, name))) continue;
 
                 if (budget <= 0) break;
-                if (Post(block, contract, reward, false, name, signature, cooldown, now)) budget--;
+                if (Post(block, contract, reward, false, name, signature, cooldown, now) != null) budget--;
             }
 
             // Sections that were deleted: take their untaken contracts down
@@ -276,7 +284,7 @@ namespace EconomyMod
             if (hauling) contract = RandomHauling(block, blocks, out reward);
             if (contract == null && Config.RandomAcquisition) contract = RandomAcquisition(block, out reward);
             if (contract == null) return false;
-            return Post(block, contract, reward, true, "", "", 0, now);
+            return Post(block, contract, reward, true, "", "", 0, now) != null;
         }
 
         IMyContract RandomAcquisition(IMyTerminalBlock block, out int reward)
@@ -323,7 +331,7 @@ namespace EconomyMod
 
         // ---------- posting and funding ----------
 
-        bool Post(IMyTerminalBlock block, IMyContract contract, int reward, bool random, string name, string signature, double cooldown, long now)
+        Tracked Post(IMyTerminalBlock block, IMyContract contract, int reward, bool random, string name, string signature, double cooldown, long now)
         {
             long owner = block.OwnerId;
             bool fund = Config.Funding == FundingMode.SimpleStore && IsNpc(owner);
@@ -342,7 +350,7 @@ namespace EconomyMod
                 WarnOnce(block, random ? "random" : name, fund
                     ? "the game refused the contract (does the NPC owner have a bank account?)"
                     : "the game refused the contract (the owner can't cover the reward, or the contract is invalid)");
-                return false;
+                return null;
             }
 
             var t = new Tracked
@@ -360,7 +368,7 @@ namespace EconomyMod
             };
             State.Contracts[t.ContractId] = t;
             Hook(t);
-            return true;
+            return t;
         }
 
         // SimpleStore funding: make sure the NPC owner holds the reward, reusing refunds first.
@@ -391,7 +399,11 @@ namespace EconomyMod
         {
             var c = MyAPIGateway.ContractSystem.GetContractById(t.ContractId);
             if (c == null) return;
-            c.OnContractSucceeded = () => t.Finished = true;
+            c.OnContractSucceeded = () =>
+            {
+                t.Finished = true;
+                if (t.Quest.Length > 0) questDirty = true;
+            };
         }
 
         void HookAll()

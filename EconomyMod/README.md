@@ -69,6 +69,35 @@ Deposit=5000
 | Reputation | 1 | Reputation with the owner's faction |
 | CooldownHours | 12 | Wait after the contract ends before it is posted again |
 
+## Questlines (server-wide)
+
+A questline is a chain of contracts written in a tagged contract block's Custom Data. One step is open at a time. When anyone finishes it, the next step goes up a few seconds later and is announced in chat. A failed or abandoned step is posted again. After the last step, the `Done` message is shown and the questline waits for its cooldown, then starts again (unless `Repeat=false`).
+
+```ini
+[Questline: Andros relief]
+Intro=A solar storm knocked out Andros station.
+Done=Andros is back online. Thank you, spacers.
+CooldownHours=48
+Repeat=true
+
+[Step: Andros relief 1]
+Type=Acquisition
+Needs=Component/PowerCell 50
+Pays=100000
+Text=Bring power cells to keep the medbay running.
+
+[Step: Andros relief 2]
+Type=Hauling
+At=Andros Contracts [Contracts]
+To=Outpost Contracts [Contracts]
+Pays=150000
+Text=Carry the spare parts to the outpost.
+```
+
+Steps take the same keys as `[Contract: ...]`, plus `At` (the contract block to post the step on, by name; default is the block holding the questline) and `Text` (announced in chat). Questlines are part of `HandPlaced` mode. `/econ quests` lists them and `/econ quest reset <name>` starts one over.
+
+Planned: per-player questlines from the same text, where each player runs their own copy, and a form for writing questlines (by hand or with an LLM outside the game).
+
 ## Prices
 
 One price table covers everything the mod pays. The base price for an item is its `[Prices]` entry, or the game's own minimal price if it has none. A reward per item is always capped at `StoreCapPercent` (75%) of the cheapest store on the server selling that item, including stores run by Simple Store and the game's NPC stations. So buying items at a store and handing them in always loses money.
@@ -85,7 +114,7 @@ The mod only writes to an empty board or one it wrote before (its first line sta
 
 ## Admin commands
 
-`/econ status`, `/econ reload`, `/econ refresh` (check now), `/econ clear` (take down all untaken mod contracts), `/econ jobboard [write [force]]`.
+`/econ status`, `/econ reload`, `/econ refresh` (check now), `/econ clear` (take down all untaken mod contracts), `/econ jobboard [write [force]]`, `/econ quests`, `/econ quest reset <name>`.
 
 ## Server impact
 

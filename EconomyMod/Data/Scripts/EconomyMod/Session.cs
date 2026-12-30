@@ -69,7 +69,9 @@ namespace EconomyMod
 
         public override void UpdateAfterSimulation()
         {
-            if (!ready || ++tick < nextRefresh) return;
+            if (!ready) return;
+            QuestTick();
+            if (++tick < nextRefresh) return;
             tick = 0;
             nextRefresh = Config.RefreshMinutes * TicksPerMinute;
             RunRefresh();
@@ -138,11 +140,17 @@ namespace EconomyMod
                     Reply(steamId, "Checked now. " + Status());
                     break;
                 case "jobboard": JobBoardCommand(steamId, parts); break;
+                case "quests": Reply(steamId, QuestList()); break;
+                case "quest":
+                    if (parts.Length > 3 && parts[2].Equals("reset", StringComparison.OrdinalIgnoreCase))
+                        Reply(steamId, QuestReset(string.Join(" ", parts, 3, parts.Length - 3)));
+                    else Reply(steamId, "/econ quest reset <questline name>");
+                    break;
                 case "clear":
                     Reply(steamId, "Removed " + ClearUntaken() + " untaken mod contract(s). Taken ones run to the end.");
                     break;
                 default:
-                    Reply(steamId, "/econ status | reload | refresh | clear | jobboard [write [force]]");
+                    Reply(steamId, "/econ status | reload | refresh | clear | jobboard [write [force]] | quests | quest reset <name>");
                     break;
             }
         }

@@ -21,6 +21,15 @@ namespace EconomyMod
         public bool SeenActive;
         public bool Finished;
         public double CooldownHours;  // hand-placed: wait this long after it ends before posting it again
+        public string Quest = "";     // questline step: the questline key (blockId|name)
+    }
+
+    // Where a server-wide questline is: Step 0 = not running, else the step that is open (or about to be posted).
+    public class QuestState
+    {
+        public int Step;
+        public long CooldownUntil;
+        public bool Completed;
     }
 
     // Saved as tab-separated text in the world's Storage folder (EconomyModState.txt).
@@ -32,6 +41,7 @@ namespace EconomyMod
         public readonly Dictionary<long, Tracked> Contracts = new Dictionary<long, Tracked>();
         public readonly Dictionary<string, long> Cooldowns = new Dictionary<string, long>(); // blockId|name -> UTC ticks
         public readonly Dictionary<long, long> Credit = new Dictionary<long, long>();         // NPC owner -> refunds the mod can reuse
+        public readonly Dictionary<string, QuestState> Quests = new Dictionary<string, QuestState>();
         public long Minted;
         public long Finished;
         public long Failed;
@@ -67,10 +77,13 @@ namespace EconomyMod
                             Name = f[10],
                             Signature = f[11],
                             CooldownHours = double.Parse(f[12], Inv),
+                            Quest = f.Length > 13 ? f[13] : "",
                         };
                         s.Contracts[t.ContractId] = t;
                     }
                     else if (f[0] == "D" && f.Length >= 3) s.Cooldowns[f[1]] = long.Parse(f[2], Inv);
+                    else if (f[0] == "Q" && f.Length >= 5)
+                        s.Quests[f[1]] = new QuestState { Step = int.Parse(f[2], Inv), CooldownUntil = long.Parse(f[3], Inv), Completed = f[4] == "1" };
                     else if (f[0] == "K" && f.Length >= 3) s.Credit[long.Parse(f[1], Inv)] = long.Parse(f[2], Inv);
                     else if (f[0] == "M" && f.Length >= 4)
                     {
@@ -97,10 +110,11 @@ namespace EconomyMod
                      .Append(t.OwnerId.ToString(Inv)).Append('\t').Append(t.Random ? "R" : "H").Append('\t')
                      .Append(t.CreatedUtc.ToString(Inv)).Append('\t').Append(t.Reward.ToString(Inv)).Append('\t')
                      .Append(t.Funded ? "1" : "0").Append('\t').Append(t.SeenActive ? "1" : "0").Append('\t')
-                     .Append(t.Finished ? "1" : "0").Append('\t').Append(Clean(t.Name)).Append('\t').Append(Clean(t.Signature)).Append('\t').Append(t.CooldownHours.ToString(Inv)).Append('\n');
+                     .Append(t.Finished ? "1" : "0").Append('\t').Append(Clean(t.Name)).Append('\t').Append(Clean(t.Signature)).Append('\t').Append(t.CooldownHours.ToString(Inv)).Append('\t').Append(Clean(t.Quest)).Append('\n');
                 }
                 foreach (var d in Cooldowns) b.Append("D\t").Append(Clean(d.Key)).Append('\t').Append(d.Value.ToString(Inv)).Append('\n');
                 foreach (var k in Credit) b.Append("K\t").Append(k.Key.ToString(Inv)).Append('\t').Append(k.Value.ToString(Inv)).Append('\n');
+                foreach (var q in Quests) b.Append("Q\t").Append(Clean(q.Key)).Append('\t').Append(q.Value.Step.ToString(Inv)).Append('\t').Append(q.Value.CooldownUntil.ToString(Inv)).Append('\t').Append(q.Value.Completed ? "1" : "0").Append('\n');
                 using (var w = MyAPIGateway.Utilities.WriteFileInWorldStorage(FileName, typeof(EconomySession)))
                     w.Write(b.ToString());
             }
