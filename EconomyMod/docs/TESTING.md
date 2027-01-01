@@ -18,7 +18,7 @@
 | T13 | Server cost: `/econ status` last-check ms with many blocks and stores | Manual, SP then dedicated server | §8 |
 | T14 | Form: an AI chat answer built from the form's prompt imports, and the mod accepts the output | Manual, browser + SP | F9 |
 
-**Automated:** none. The `Source/` build (`dotnet build -c Release`, 0 warnings) only checks that the scripts compile; it can't check the ModAPI whitelist or game behaviour. The form's script is syntax-checked with `node --check`.
+**Automated:** an in-game test harness (kept outside this repo) runs T1–T11 and T13 in single player, playing the player's part (accept, deliver, abandon) through the game's contract system; not run yet. The `Source/` build (`dotnet build -c Release`, 0 warnings) only checks that the scripts compile; it can't check the ModAPI whitelist or game behaviour. The form's script is syntax-checked with `node --check`.
 
 **Environments:** single player (offline world, economy off) first; then our own dedicated server with a second client. Never on a community server before its admins approve.
 
