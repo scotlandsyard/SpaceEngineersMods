@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In development. Milestones M1–M3 are built and compile with 0 warnings; **nothing has been tested in game yet**. Target: publishable on the workshop around 2027-01-08 |
+| Status | In development. Milestones M1–M3 are built. Automated in-game tests passed 17/17 on 2027-01-01; **not yet tried by hand or on a dedicated server**. Target: publishable on the workshop around 2027-01-08 |
 | Kind | Server-side workshop mod (scripts compiled by the game). Space Engineers, single player and dedicated servers (Torch and Nexus included) |
 | Code | `SpaceEngineersMods/EconomyMod` in this repo. GPL-3.0 |
 | Owner | The Economy Mod work session. The project owner signs off on every workshop upload after seeing it work |
@@ -14,9 +14,10 @@
 | Item | State |
 |---|---|
 | Final mod name (folder, namespace and workshop title still use the working name) | Open: project owner to choose |
-| Test round 1 in single player (TESTING.md T1–T11, T13, T14) | Checklist ready, not run |
+| Automated in-game tests T1–T11, T13 (single player) | Passed 17/17, 2027-01-01 (b0df93e) |
+| Project owner's own single-player round (TESTING.md checklist: terminal screens, hand-in range, T14 form) | Not run |
 | Test round 2 on our own dedicated server with a second client (T12, T13) | Not run |
-| `OnContractSucceeded` fires for mod-made contracts, also after a reload (risk R1) | Unverified; T6 and T9 check it |
+| `OnContractSucceeded` fires for mod-made contracts, also after a reload (risk R1) | Verified by the automated T2, T3, T9 (also after a reload); still to see in the owner's round |
 | Workshop thumbnail `thumb.jpg` (and "SIC" branding only if models are added: none yet) | Missing |
 | Workshop description (from the README) | Not written |
 | Project owner has seen it work and OKs the upload | Pending |

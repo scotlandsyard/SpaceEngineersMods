@@ -18,7 +18,7 @@
 | T13 | Server cost: `/econ status` last-check ms with many blocks and stores | Manual, SP then dedicated server | §8 |
 | T14 | Form: an AI chat answer built from the form's prompt imports, and the mod accepts the output | Manual, browser + SP | F9 |
 
-**Automated:** an in-game test harness (kept outside this repo) runs T1–T11 and T13 in single player, playing the player's part (accept, deliver, abandon) through the game's contract system; not run yet. The `Source/` build (`dotnet build -c Release`, 0 warnings) only checks that the scripts compile; it can't check the ModAPI whitelist or game behaviour. The form's script is syntax-checked with `node --check`.
+**Automated:** an in-game test harness (kept outside this repo) runs T1–T11 and T13 in single player, playing the player's part (accept, deliver, abandon) through the game's contract system. It skips the contract block's own range and access checks and the terminal screens; those stay for the hand test. The `Source/` build (`dotnet build -c Release`, 0 warnings) only checks that the scripts compile; it can't check the ModAPI whitelist or game behaviour. The form's script is syntax-checked with `node --check`.
 
 **Environments:** single player (offline world, economy off) first; then our own dedicated server with a second client. Never on a community server before its admins approve.
 
@@ -98,11 +98,15 @@
 T12 and T13, plus a repeat of T2, T6, T9 and T11 with a second client connected.
 
 ## Not covered
-- Everything: no round has run yet.
+- By hand: the terminal screens (Contracts tab, accept and finish buttons), hand-in range, a real player's inventory and conveyor timing, the form (T14).
+- Dedicated server and remote client (T12, round 2).
 - Nexus multi-sector behaviour (needs a Nexus test cluster).
 - Cost on a large community-server world (T13 gives a first number only).
 
 ## Results
 | Date | Version / commit | Environment | Result | Notes |
 |---|---|---|---|---|
+| 2027-01-01 | b0df93e (tests bfe1e8f) | Automated, SP, Creative, economy off, with Judge's Job Board | 17/17 pass | T1–T11, T13, T7b (NPC owner without a bank account), T9 across a real save and reload, T10 with the real `/jobs load`. Measured: a check with 40 contract blocks and 5 stores took 1.4 ms, then 0.2 ms |
+| 2027-01-01 | b0df93e | Automated | 16/17 | T10: test expected Claims=1, which the export leaves out as Judge's default (test fixed) |
+| 2027-01-01 | 066549f | Automated | 9/17 | Found: no prices with the economy off (no random contracts or jobs), unknown items taken as other items; test rig needed cargo next to contract blocks. All fixed in b0df93e |
 | – | 5aea8d6 | – | Not run | Round 1 checklist ready 2026-12-30 |
