@@ -95,11 +95,12 @@ namespace EconomyMod
             foreach (var t in ended)
             {
                 State.Contracts.Remove(t.ContractId);
-                if (t.Finished) State.Finished++;
-                if (t.Finished && t.Quest.Length > 0)
+                if (t.Finished)
                 {
+                    // Paid out to the player: nothing comes back to the owner
+                    State.Finished++;
                     QuestState q;
-                    if (State.Quests.TryGetValue(t.Quest, out q) && q.Step > 0) q.Step++;
+                    if (t.Quest.Length > 0 && State.Quests.TryGetValue(t.Quest, out q) && q.Step > 0) q.Step++;
                 }
                 else
                 {

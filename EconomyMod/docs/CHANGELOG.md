@@ -3,6 +3,9 @@
 Newest first. Not released yet; every entry below is untested in game.
 
 ## Unreleased
+**2027-01-01**
+- Fixed: a finished hand-placed or random contract was counted as failed and its reward credited back to the owner, so the next contract could be posted without funding (found while writing the automated tests).
+
 **2026-12-30, 5c96902 and 5aea8d6**
 - New: questline builder form (`Tools/questline-builder.html`): write or import a questline, check it, build a prompt for an AI chat, copy the Custom Data text.
 - New: hand-placed and questline acquisition pays are capped at the store cap too (`CapHandPlacedPays`, on by default), with a log line when a pay is lowered.
