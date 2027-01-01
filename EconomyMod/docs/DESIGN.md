@@ -18,7 +18,7 @@
 | Project owner's own single-player round (TESTING.md checklist: terminal screens, hand-in range, T14 form) | Not run |
 | Test round 2 on our own dedicated server with a second client (T12, T13) | Not run |
 | `OnContractSucceeded` fires for mod-made contracts, also after a reload (risk R1) | Verified by the automated T2, T3, T9 (also after a reload); still to see in the owner's round |
-| Workshop thumbnail `thumb.jpg` (and "SIC" branding only if models are added: none yet) | Missing |
+| Workshop thumbnail `thumb.jpg` (and "SIC" branding only if models are added: none yet) | Plain placeholder added 2027-01-01 (no name on it); the owner may replace it |
 | Workshop description (from the README) | Not written |
 | Project owner has seen it work and OKs the upload | Pending |
 
