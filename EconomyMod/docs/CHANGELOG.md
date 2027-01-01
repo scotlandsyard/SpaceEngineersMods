@@ -4,6 +4,9 @@ Newest first. Not released yet; every entry below is untested in game.
 
 ## Unreleased
 **2027-01-01**
+- Fixed: with the economy off, most items had no base price, so no random contracts or Job Board jobs were made. Prices now come from the item's blueprint when its definition has none, the way the game works them out.
+- Fixed: an unknown item in `Needs` or `Items` was taken as some other item; it is now refused with a log line.
+- New: a log line when an acquisition contract's block has no conveyor-connected cargo container, because players can't hand in there.
 - Fixed: a finished hand-placed or random contract was counted as failed and its reward credited back to the owner, so the next contract could be posted without funding (found while writing the automated tests).
 
 **2026-12-30, 5c96902 and 5aea8d6**

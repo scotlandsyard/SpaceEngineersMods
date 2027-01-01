@@ -28,8 +28,43 @@ namespace EconomyMod
         {
             long price;
             if (Config.Prices.TryGetValue(id, out price)) return price;
-            var def = MyDefinitionManager.Static.GetPhysicalItemDefinition(id);
-            return def == null ? 0 : Math.Max(0, def.MinimalPricePerUnit);
+            return MinimalPrice(id, 0);
+        }
+
+        // The game's own minimal price. Only ores and a few items have one in their definition; the rest are
+        // worked out from their blueprints, the same way the game's economy does it (that part isn't open to
+        // mods, and with the economy off nothing fills it in).
+        readonly Dictionary<MyDefinitionId, long> minimalPrices = new Dictionary<MyDefinitionId, long>();
+
+        long MinimalPrice(MyDefinitionId id, int depth)
+        {
+            long cached;
+            if (minimalPrices.TryGetValue(id, out cached)) return cached;
+            long price = 0;
+            var def = EconomyConfig.ItemDef(id);
+            if (def != null && def.MinimalPricePerUnit != -1) price = Math.Max(0, def.MinimalPricePerUnit);
+            else if (def != null && depth < 8)
+            {
+                MyBlueprintDefinitionBase bp;
+                if (MyDefinitionManager.Static.TryGetBlueprintDefinitionByResultId(id, out bp) && bp != null)
+                {
+                    var session = MyAPIGateway.Session;
+                    float efficiency = def.IsIngot ? 1f : Math.Max(0.01f, session.AssemblerEfficiencyMultiplier);
+                    double inputs = 0;
+                    foreach (var item in bp.Prerequisites)
+                        inputs += (long)(MinimalPrice(item.Id, depth + 1) * ((float)item.Amount / efficiency));
+                    float speed = def.IsIngot ? session.RefinerySpeedMultiplier : session.AssemblerSpeedMultiplier;
+                    foreach (var result in bp.Results)
+                    {
+                        if (result.Id != id || (float)result.Amount == 0f) continue;
+                        double time = def.IsIngot ? 1 : 1 + Math.Log(bp.BaseProductionTimeInSeconds + 1) / Math.Max(0.01f, speed);
+                        price = (long)(inputs / (float)result.Amount * time);
+                        break;
+                    }
+                }
+            }
+            minimalPrices[id] = price;
+            return price;
         }
 
         // Credits per item a job may pay: base price x multiplier, capped by the store price.

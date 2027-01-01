@@ -19,6 +19,7 @@ namespace EconomyMod
 
         void Refresh()
         {
+            cargoChecked.Clear();
             long now = DateTime.UtcNow.Ticks;
             Reconcile(now);
             if (Config.Contracts == ContractMode.Off) return;
@@ -302,7 +303,7 @@ namespace EconomyMod
             for (int tries = 0; tries < 5; tries++)
             {
                 var id = Config.Items[rnd.Next(Config.Items.Count)];
-                var def = MyDefinitionManager.Static.GetPhysicalItemDefinition(id);
+                var def = EconomyConfig.ItemDef(id);
                 double each = UnitPay(id, Config.AcquisitionMultiplier);
                 if (def == null || each < 1) continue;
 
@@ -341,6 +342,8 @@ namespace EconomyMod
 
         Tracked Post(IMyTerminalBlock block, IMyContract contract, int reward, bool random, string name, string signature, double cooldown, long now)
         {
+            if (contract is MyContractAcquisition && !HasDeliveryCargo(block))
+                WarnOnce(block, random ? "random" : name, "no cargo container connected to this block by conveyor: players can't hand in acquisition contracts here (the items go into that cargo)");
             long owner = block.OwnerId;
             bool fund = Config.Funding == FundingMode.SimpleStore && IsNpc(owner);
             if (fund) Fund(owner, reward, false);
@@ -377,6 +380,31 @@ namespace EconomyMod
             State.Contracts[t.ContractId] = t;
             Hook(t);
             return t;
+        }
+
+        // The game pushes handed-in items from the contract block into conveyor-connected inventories.
+        // Checked once per block per check: one pass over its grid's blocks.
+        readonly Dictionary<long, bool> cargoChecked = new Dictionary<long, bool>();
+        readonly List<IMySlimBlock> gridBlocks = new List<IMySlimBlock>();
+
+        bool HasDeliveryCargo(IMyTerminalBlock block)
+        {
+            bool ok;
+            if (cargoChecked.TryGetValue(block.EntityId, out ok)) return ok;
+            var own = block.GetInventory(0);
+            if (own != null)
+            {
+                gridBlocks.Clear();
+                block.CubeGrid.GetBlocks(gridBlocks, b => b.FatBlock is IMyCargoContainer);
+                foreach (var b in gridBlocks)
+                {
+                    var inv = b.FatBlock.GetInventory(0);
+                    if (inv != null && own.IsConnectedTo(inv)) { ok = true; break; }
+                }
+                gridBlocks.Clear();
+            }
+            cargoChecked[block.EntityId] = ok;
+            return ok;
         }
 
         // SimpleStore funding: make sure the NPC owner holds the reward, reusing refunds first.

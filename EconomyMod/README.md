@@ -69,6 +69,8 @@ Deposit=5000
 | Reputation | 1 | Reputation with the owner's faction |
 | CooldownHours | 12 | Wait after the contract ends before it is posted again |
 
+Acquisition contracts need a cargo container connected to the contract block by conveyor, with room for the items: the game puts handed-in items there, and players can't hand in without one. The server log says so once if a block has none.
+
 ## Questlines (server-wide)
 
 A questline is a chain of contracts written in a tagged contract block's Custom Data. One step is open at a time. When anyone finishes it, the next step goes up a few seconds later and is announced in chat. A failed or abandoned step is posted again. After the last step, the `Done` message is shown and the questline waits for its cooldown, then starts again (unless `Repeat=false`).
@@ -102,7 +104,7 @@ Planned: per-player questlines from the same text, where each player runs their 
 
 ## Prices
 
-One price table covers everything the mod pays. The base price for an item is its `[Prices]` entry, or the game's own minimal price if it has none. A reward per item is always capped at `StoreCapPercent` (75%) of the cheapest store on the server selling that item, including stores run by Simple Store and the game's NPC stations. So buying items at a store and handing them in always loses money. Hand-placed and questline acquisition contracts are lowered to the same cap too (`CapHandPlacedPays=true`, the default), and the server log says when.
+One price table covers everything the mod pays. The base price for an item is its `[Prices]` entry, or the game's own minimal price if it has none (worked out from the item's blueprint, the way the game does, so it also works with the economy off). A reward per item is always capped at `StoreCapPercent` (75%) of the cheapest store on the server selling that item, including stores run by Simple Store and the game's NPC stations. So buying items at a store and handing them in always loses money. Hand-placed and questline acquisition contracts are lowered to the same cap too (`CapHandPlacedPays=true`, the default), and the server log says when.
 
 ## Judge's Job Board export
 

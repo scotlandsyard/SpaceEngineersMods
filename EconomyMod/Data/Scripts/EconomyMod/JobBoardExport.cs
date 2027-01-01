@@ -123,7 +123,7 @@ namespace EconomyMod
 
             var usable = new List<MyDefinitionId>();
             foreach (var id in Config.Items)
-                if (MyDefinitionManager.Static.GetPhysicalItemDefinition(id) != null && UnitPay(id, Config.JobPayMultiplier) >= 1) usable.Add(id);
+                if (EconomyConfig.ItemDef(id) != null && UnitPay(id, Config.JobPayMultiplier) >= 1) usable.Add(id);
             if (usable.Count == 0) return b.ToString();
 
             var names = new Dictionary<string, int>();
@@ -142,7 +142,7 @@ namespace EconomyMod
                 double pays = 0;
                 foreach (var id in picked)
                 {
-                    var def = MyDefinitionManager.Static.GetPhysicalItemDefinition(id);
+                    var def = EconomyConfig.ItemDef(id);
                     double each = UnitPay(id, Config.JobPayMultiplier);
                     int amount = (int)Math.Max(1, Math.Round(target / count / each));
                     int byVolume = (int)Math.Max(1, Math.Floor(Config.JobMaxVolumeLitres / count / 1000.0 / Math.Max(def.Volume, 0.000001)));
@@ -152,7 +152,7 @@ namespace EconomyMod
                 }
                 long paysRounded = Math.Max(100, (long)Math.Round(pays / 100) * 100);
 
-                string name = MyDefinitionManager.Static.GetPhysicalItemDefinition(picked[0]).DisplayNameText + (count > 1 ? " and more" : "") + " order";
+                string name = EconomyConfig.ItemDef(picked[0]).DisplayNameText + (count > 1 ? " and more" : "") + " order";
                 int n;
                 names.TryGetValue(name, out n);
                 names[name] = ++n;

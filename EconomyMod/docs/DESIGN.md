@@ -169,7 +169,7 @@ Written with defaults on first load. Lines starting with `;` are notes. A missin
 | | HaulingBase / HaulingPerKm | 20000 / 2500 | Reward = base + per km × distance |
 | | Items | 21 components + 9 ingots | `Type/Name` list |
 | Funding | Mode | SimpleStore | SimpleStore / OwnerBudget (§9.2) |
-| Prices | `Type/Name` | (none) | Base price override, e.g. `Component/SteelPlate=60`; otherwise the game's minimal price |
+| Prices | `Type/Name` | (none) | Base price override, e.g. `Component/SteelPlate=60`; otherwise the game's minimal price: the definition's, or worked out from the blueprint the way the game's economy does (which mods can't call, and which is empty with the economy off) |
 | | StoreCapPercent | 75 | Cap per item vs the cheapest store offer (0 = off) |
 | JobBoard | Jobs, Show, RotateHours, CooldownHours, Claims | 12, 4, 24, 12, 1 | Written into the board |
 | | ItemsPerJob | 2 | Max different items per job (1–5) |
@@ -252,6 +252,8 @@ Judge's Job Board reads its own Custom Data. The export keeps the board's Title 
 4. For each qualifying block: hand-placed sections, then random contracts up to MaxPerBlock, within the MaxNewPerRefresh budget. Questline contracts don't count toward the per-block numbers.
 
 ### 9.2 Post and fund
+Acquisition contracts: the game moves handed-in items from the contract block into conveyor-connected inventories, so a block with no connected cargo container can't take hand-ins. The mod still posts the contract, but logs it once per block and contract.
+
 In SimpleStore mode with an NPC owner, `Fund` runs first: it uses the owner's credit if that covers the reward, otherwise `RequestChangeBalance(owner, shortfall)` and counts that as minted. Then `AddContract`. If that fails after funding, it funds the full reward once more and retries; a second failure is credited, and one warning is logged. On success it stores a `Tracked` record and hooks `OnContractSucceeded`. In OwnerBudget mode the real balance pays; if it can't, no contract and one warning.
 
 ### 9.3 Questline

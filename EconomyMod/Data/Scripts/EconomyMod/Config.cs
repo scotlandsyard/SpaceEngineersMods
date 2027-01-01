@@ -266,7 +266,14 @@ namespace EconomyMod
             text = (text ?? "").Trim();
             if (!text.StartsWith("MyObjectBuilder_")) text = "MyObjectBuilder_" + text;
             if (!MyDefinitionId.TryParse(text, out id)) return false;
-            return Sandbox.Definitions.MyDefinitionManager.Static.GetPhysicalItemDefinition(id) != null;
+            return ItemDef(id) != null;
+        }
+
+        // GetPhysicalItemDefinition returns some other item (and logs a critical line) for an unknown id.
+        internal static Sandbox.Definitions.MyPhysicalItemDefinition ItemDef(MyDefinitionId id)
+        {
+            Sandbox.Definitions.MyPhysicalItemDefinition def;
+            return Sandbox.Definitions.MyDefinitionManager.Static.TryGetPhysicalItemDefinition(id, out def) ? def : null;
         }
 
         static long Long(MyIni ini, string section, string key, long fallback)
